@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, draw_spbnet_box_panel
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / 'reproduced'
 
 C_LGBM = '#C8D1D7'
 C_SPB = '#5882A6'
@@ -28,17 +28,17 @@ def main():
     font_name = setup_fuel_style()
     rng = np.random.default_rng(2026)
 
-    cbm_res = pd.read_csv(ROOT / 'outputs/stage3_q3_process/downstream_cbm_unified/residuals.csv')
-    coal_rep = pd.read_csv(ROOT / 'outputs/stage3_q313/spbnet_repaired/process.csv')
-    coal_rep_m = pd.read_csv(ROOT / 'outputs/stage3_q313/spbnet_repaired/metrics.csv')
-    blind_p = pd.read_csv(ROOT / 'outputs/stage3_q3_process/blind_audit/process.csv')
-    blind_m = pd.read_csv(ROOT / 'outputs/stage3_q3_process/blind_audit/process_metrics.csv')
+    cbm_res = pd.read_csv(ROOT / 'data_summary/downstream_cbm_unified/residuals.csv')
+    coal_rep = pd.read_csv(ROOT / 'data_summary/spbnet_repaired/process.csv.xz')
+    coal_rep_m = pd.read_csv(ROOT / 'data_summary/spbnet_repaired/metrics.csv')
+    blind_p = pd.read_csv(ROOT / 'data_summary/replay/scored_process.csv.xz')
+    blind_m = pd.read_csv(ROOT / 'data_summary/blind_process_metrics.csv')
 
     fig = plt.figure(figsize=(7.2, 7.1), dpi=300)
     outer = gridspec.GridSpec(3, 1, figure=fig, height_ratios=[1.0, 1.05, 1.05], hspace=0.54)
     gs_a = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0], wspace=0.38)
     gs_b = gridspec.GridSpecFromSubplotSpec(1, 4, subplot_spec=outer[1], wspace=0.42)
-    gs_c = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[2], wspace=0.34)
+    gs_c = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[2], wspace=0.40)
 
     # -----------------------------------------------------------------------
     # Row 0 (a): 4A CBM Same-Downstream PDE Replay (n=40, 240 solves incl. Unified) - box+outlier
@@ -119,7 +119,7 @@ def main():
               markerfacecolor='#FFFFFF', markeredgecolor='#000000', zorder=6, label='Mean')
     ymax_c = max(float(es_w.max()), 35.0) * 1.18
     for xi, mv in zip(xs, means_c):
-        ax_c.text(xi, ymax_c * 0.97, f'{mv:.1f}', ha='center', va='top', fontsize=6.2,
+        ax_c.text(xi, ymax_c * 0.97, f'{mv:.2f}', ha='center', va='top', fontsize=6.1,
                   bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.85, pad=0.5))
 
     ax_c.set_xticks(xs)
@@ -130,9 +130,9 @@ def main():
     ax_c.spines['top'].set_visible(False)
     ax_c.spines['right'].set_visible(False)
     ax_c.yaxis.grid(True, linestyle='--', linewidth=0.35, color='#CBD5E1', alpha=0.8)
-    ax_c.legend(loc='upper right', bbox_to_anchor=(1.0, 0.86), frameon=True,
+    ax_c.legend(loc='upper right', bbox_to_anchor=(1.0, 0.85), frameon=True,
                 facecolor='#FFFFFF', edgecolor='#CBD5E1', borderpad=0.25)
-    ax_c.text(-0.18, 1.08, 'c', transform=ax_c.transAxes, fontsize=10, fontweight='bold')
+    ax_c.text(-0.22, 1.10, 'c', transform=ax_c.transAxes, fontsize=10, fontweight='bold')
 
     # Panel d: Blind CBM (n=15) crystal-by-crystal work error drop
     ax_d = fig.add_subplot(gs_c[0, 1])
@@ -150,30 +150,34 @@ def main():
     e_un = np.abs(c_un.loc[cids, 'work'].values - c_or.loc[cids, 'work'].values)
 
     xd = [0, 1, 2, 3]
+    ymax_d = 0.60
     for i in range(len(cids)):
-        ax_d.plot(xd, [e_lg[i], e_sp[i], e_ph[i], e_un[i]], color='#94A3B8', lw=0.65, alpha=0.6, zorder=2)
-    for xi, arr, col_hex, mk in [(0, e_lg, C_LGBM, 'o'), (1, e_sp, C_SPB, 'o'),
+        ax_d.plot(xd, [min(e_lg[i], ymax_d * 0.92), e_sp[i], e_ph[i], e_un[i]],
+                  color='#94A3B8', lw=0.65, alpha=0.6, zorder=2)
+    for xi, arr, col_hex, mk in [(0, np.minimum(e_lg, ymax_d * 0.92), C_LGBM, 'o'), (1, e_sp, C_SPB, 'o'),
                                  (2, e_ph, C_U4996, 's'), (3, e_un, C_UNIF, 'D')]:
         ax_d.scatter(np.full(len(cids), xi), arr, s=24, facecolor=col_hex, edgecolor='#000000', lw=0.45, marker=mk, zorder=4)
+    if float(e_lg.max()) > ymax_d * 0.92:
+        ax_d.text(0.06, ymax_d * 0.90, f'↑{float(e_lg.max()):.2f}', ha='left', va='center', fontsize=5.6,
+                  color='#475569', bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.8, pad=0.3))
     means_d = [float(np.mean(e_lg)), float(np.mean(e_sp)), float(np.mean(e_ph)), float(np.mean(e_un))]
     ax_d.plot(xd, means_d, color='#000000', lw=1.5, ls='--', marker='s', ms=4.5,
               markerfacecolor='#FFFFFF', markeredgecolor='#000000', zorder=6, label='Mean')
-    ymax_d = 0.58
     for xi, mv in zip(xd, means_d):
-        ax_d.text(xi, ymax_d * 0.97, f'{mv:.3f}', ha='center', va='top', fontsize=6.1,
+        ax_d.text(xi, ymax_d * 1.03, f'{mv:.3f}', ha='center', va='top', fontsize=6.0,
                   bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.85, pad=0.5))
 
     ax_d.set_xticks(xd)
     ax_d.set_xticklabels(['LightGBM', 'SpbNet', 'Phys', 'Unified'])
     ax_d.set_xlim(-0.38, 3.38)
-    ax_d.set_ylim(-0.02, ymax_d * 1.04)
+    ax_d.set_ylim(-0.02, ymax_d * 1.06)
     ax_d.set_ylabel('Blind CBM work error (kWh Nm$^{-3}$)')
     ax_d.spines['top'].set_visible(False)
     ax_d.spines['right'].set_visible(False)
     ax_d.yaxis.grid(True, linestyle='--', linewidth=0.35, color='#CBD5E1', alpha=0.8)
-    ax_d.legend(loc='upper right', bbox_to_anchor=(1.0, 0.86), frameon=True,
+    ax_d.legend(loc='upper right', bbox_to_anchor=(1.0, 0.85), frameon=True,
                 facecolor='#FFFFFF', edgecolor='#CBD5E1', borderpad=0.25)
-    ax_d.text(-0.18, 1.08, 'd', transform=ax_d.transAxes, fontsize=10, fontweight='bold')
+    ax_d.text(-0.24, 1.10, 'd', transform=ax_d.transAxes, fontsize=10, fontweight='bold')
 
     out_png = OUT_DIR / 'Fig6_Downstream_Replay_and_Blind.png'
     save_fuel_fig(fig, out_png, font_name, also_pdf=True)

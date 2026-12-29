@@ -79,7 +79,7 @@ def main():
          get_sav('hMOF-5032614', 'cost30'), get_sav('hMOF-5032614', 'cost50'), C_ROSE, (8, -16), 'left', 'bottom', True),
         ('hMOF-5017303', get_cost_work('hMOF-5017303'), get_sav('hMOF-5017303', 'cost10'),
          get_sav('hMOF-5017303', 'cost30'), get_sav('hMOF-5017303', 'cost50'), C_SAGE, (0, 16), 'center', 'top', True),
-        ('13X', w_13x_cost, ref_13x['cost10'], ref_13x['cost30'], ref_13x['cost50'], C_SLATE, (6, 8), 'left', 'top', False),
+        ('Zeolite 13X', w_13x_cost, ref_13x['cost10'], ref_13x['cost30'], ref_13x['cost50'], C_SLATE, (6, 8), 'left', 'top', False),
         ('CALF-20', get_cost_work('CALF-20'), ref_calf['cost10'], ref_calf['cost30'], ref_calf['cost50'], C_INK, (5, 11), 'left', 'top', False),
     ]
 

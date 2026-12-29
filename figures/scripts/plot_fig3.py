@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, draw_spbnet_box_panel
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / 'reproduced'
 
 C_GREY = '#C8D1D7'
 C_SPB = '#5882A6'
@@ -28,12 +28,12 @@ def main():
     font_name = setup_fuel_style()
     rng = np.random.default_rng(2026)
 
-    core_al = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/unified/core_review/aligned.csv')
-    c12 = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/unified/core_review/core_12.csv')
+    core_al = pd.read_csv(ROOT / 'data_summary/replay/core.csv.xz')
+    c12 = pd.read_csv(ROOT / 'data_summary/replay/core_12.csv.xz')
     c12_mae = c12[c12['metric'] == 'mae'].set_index('gas')
-    hmof_al = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/export_for_process_4b_unified/aligned.csv')
-    mix_z = np.load(ROOT / 'outputs/stage3_q3_arch/affinity_checked/mix_joined.npz', allow_pickle=True)
-    mix_j = json.loads((ROOT / 'outputs/stage3_q3_arch/mixture_pressure.json').read_text())
+    hmof_al = pd.read_csv(ROOT / 'data_summary/replay/hmof.csv.xz')
+    mix_z = np.load(ROOT / 'data_summary/replay/mix_joined.npz', allow_pickle=False)
+    mix_j = json.loads((ROOT / 'data_summary/replay/mixture_pressure.json').read_text())
 
     # Match SpbNet Fig. 6 exact aspect ratio (~1.14) for <=5% AR QA pass
     fig = plt.figure(figsize=(7.6, 6.65), dpi=300)

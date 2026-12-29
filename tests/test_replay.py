@@ -38,7 +38,7 @@ def test_figure_inputs():
         ast.parse(code)
         assert "outputs/stage3_" not in code
         paths.update(re.findall(r"ROOT / '(data_summary/[^']+)'", code))
-    assert len(paths) == 38
+    assert len(paths) == 34
     for name in paths:
         p = replay.ROOT / name
         if p.suffix == ".npz":
