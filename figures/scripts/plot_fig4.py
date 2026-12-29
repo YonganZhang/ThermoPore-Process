@@ -15,11 +15,11 @@ import matplotlib.gridspec as gridspec
 from matplotlib.collections import LineCollection
 from matplotlib.colors import Normalize
 
-sys.path.insert(0, './_figures/scripts')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, fs
 
-ROOT = Path('.')
-OUT_DIR = ROOT / '_figures'
+ROOT = Path(__file__).resolve().parents[2]
+OUT_DIR = ROOT / 'reproduced'
 
 C_SLATE = '#5882A6'
 C_SAGE = '#5E9680'
@@ -32,13 +32,13 @@ C_GREY = '#C8D1D7'
 def main():
     font_name = setup_fuel_style()
 
-    eq_disc = json.loads((ROOT / 'outputs/stage3_pilot/disconnect.json').read_text())
-    pde_disc = json.loads((ROOT / 'outputs/stage3_q3/screen/disconnect.json').read_text())
-    rank_c = pd.read_csv(ROOT / 'outputs/stage3_q3/screen/rank_coal_15_4600_2400.csv')
-    panel = pd.read_csv(ROOT / 'outputs/stage3_q3/screen/panel.csv')
-    hc = pd.read_csv(ROOT / 'outputs/stage3_q3/screen/heat_coal_15_4600_2400.csv')
-    hs = pd.read_csv(ROOT / 'outputs/stage3_q3_process/heat_sensitivity.csv')
-    hb = pd.read_csv(ROOT / 'outputs/stage3_q3_process/heat_boundary.csv')
+    eq_disc = json.loads((ROOT / 'data_summary/equilibrium_disconnect.json').read_text())
+    pde_disc = json.loads((ROOT / 'data_summary/fixed_bed_disconnect.json').read_text())
+    rank_c = pd.read_csv(ROOT / 'data_summary/replay/rank_coal_15_4600_2400.csv.xz')
+    panel = pd.read_csv(ROOT / 'data_summary/replay/panel.csv.xz')
+    hc = pd.read_csv(ROOT / 'data_summary/replay/heat_coal_15_4600_2400.csv.xz')
+    hs = pd.read_csv(ROOT / 'data_summary/heat_sensitivity.csv')
+    hb = pd.read_csv(ROOT / 'data_summary/heat_boundary.csv')
 
     coal_pan = panel[panel['task'] == 'coal'][['id', 'used_heat1']].copy()
     m_df = rank_c.merge(coal_pan, on='id', how='inner').dropna(
@@ -193,7 +193,7 @@ def main():
     ax_b.set_xticks([1, 25, 50, 75, 93])
     ax_b.set_yticks([1, 25, 50, 75, 93])
     ax_b.set_xlabel('Static 0.1 bar uptake rank')
-    ax_b.set_ylabel('PDE process rank')
+    ax_b.set_ylabel('Fixed-bed process rank')
     ax_b.spines['top'].set_visible(False)
     ax_b.spines['right'].set_visible(False)
     ax_b.grid(True, linestyle='--', linewidth=0.32, color='#CBD5E1', alpha=0.75)
@@ -242,9 +242,9 @@ def main():
 
     f_vis = fail[fail['recovery_pct'] >= 52.0]
     ax_c.scatter(f_vis['used_heat1'], f_vis['recovery_pct'], s=16, facecolor=C_GREY,
-                 edgecolor='#64748B', lw=0.28, alpha=0.60, zorder=2, label='Cohort fail')
+                 edgecolor='#64748B', lw=0.28, alpha=0.60, zorder=2, label='Fail 95/90')
     ax_c.scatter(ok['used_heat1'], ok['recovery_pct'], s=36, facecolor=C_SAGE,
-                 edgecolor='#000000', lw=0.65, marker='D', alpha=0.92, zorder=4, label='Cohort pass')
+                 edgecolor='#000000', lw=0.65, marker='D', alpha=0.92, zorder=4, label='Pass 95/90')
 
     specs = [
         ('hMOF-5032952', C_CRIMSON, 'o', 27.25),
@@ -304,7 +304,7 @@ def main():
     d1 = sweep[sweep['id'] == 'hMOF-5032952'].sort_values('heat')
     d2 = sweep[sweep['id'] == 'hMOF-5032614'].sort_values('heat')
     ax_d.annotate('hMOF-5032952', (float(d1['work'].iloc[-3]), float(d1['recovery'].iloc[-3])),
-                  xytext=(-8, -10), textcoords='offset points', fontsize=6.0, ha='right',
+                  xytext=(10, -14), textcoords='offset points', fontsize=6.0, ha='left',
                   bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.88, pad=0.35),
                   arrowprops=dict(arrowstyle='->', color='#000000', lw=0.6), zorder=7)
     ax_d.annotate('hMOF-5032614', (float(d2['work'].iloc[-2]), float(d2['recovery'].iloc[-2])),

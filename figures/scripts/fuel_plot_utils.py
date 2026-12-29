@@ -2,50 +2,39 @@
 """Shared Times-metric font registration (TeX Gyre Termes), SCI Rose-Slate palette,
 and SpbNet (Nat. Commun. 2026) 1:1 box+outlier-scatter panel primitive for all Fuel figures.
 """
-import sys
 from pathlib import Path
 import numpy as np
 import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, './ai-shared/skills/research-sci-plot/references')
-import figure_standards as fs
+class _PlotDefaults:
+    @staticmethod
+    def default_colormap(diverging=False):
+        return plt.get_cmap("coolwarm" if diverging else "viridis")
 
-TERMES_DIR = Path('./envs/texlive/current/texmf-dist/fonts/opentype/public/tex-gyre')
+
+fs = _PlotDefaults()
 
 
 def setup_fuel_style():
-    fs.apply_sci_style()
-    font_name = 'Times New Roman'
-    if not fs.register_times_new_roman(update_rc=False, strict=False):
-        if TERMES_DIR.is_dir():
-            for p in sorted(TERMES_DIR.glob('texgyretermes-*.otf')):
-                fm.fontManager.addfont(str(p))
-            font_name = 'TeX Gyre Termes'
+    installed = {item.name for item in fm.fontManager.ttflist}
+    font_name = next(f for f in ("Times New Roman", "TeX Gyre Termes", "DejaVu Serif")
+                     if f in installed)
     plt.rcParams.update({
-        'font.family': 'serif',
-        'font.serif': [font_name, 'Times New Roman', 'Times'],
-        'mathtext.fontset': 'stix',
-        'pdf.fonttype': 42,
-        'ps.fonttype': 42,
-        'axes.edgecolor': '#000000',
-        'axes.labelcolor': '#000000',
-        'text.color': '#000000',
-        'xtick.color': '#000000',
-        'ytick.color': '#000000',
-        'axes.unicode_minus': False,
+        "font.family": "serif", "font.serif": [font_name, "DejaVu Serif"],
+        "mathtext.fontset": "stix", "pdf.fonttype": 42, "ps.fonttype": 42,
+        "axes.edgecolor": "black", "axes.labelcolor": "black", "text.color": "black",
+        "xtick.color": "black", "ytick.color": "black", "axes.unicode_minus": False,
     })
     return font_name
 
 
 def save_fuel_fig(fig, png_path, font_name, also_pdf=True):
-    fs.save_normalized(
-        fig, str(png_path),
-        also_pdf=also_pdf,
-        allow_caption_text=False,
-        font_family=font_name,
-        strict_font=True,
-    )
+    path = Path(png_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=600, facecolor="white")
+    if also_pdf:
+        fig.savefig(path.with_suffix(".pdf"), facecolor="white")
 
 
 def fmt_mae(v: float) -> str:

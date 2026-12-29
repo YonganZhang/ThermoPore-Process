@@ -184,7 +184,7 @@ def main():
     write(DEST/"reproduction.json",dict(
         root=str(Path.cwd()),base_commit="d3f2b69ce22ba50abcd762313790a8264e07848f",
         steps=["bash scripts/supp_start.sh "+s for s in ("probe","check-probe","inputs","trees","scale","verify")],
-        execution="Use a fresh stage3_supp output directory for fitting, with existing immutable 4B assets. Run long steps via gaia-bg-retry. GPU 1 only for probe and scale. Check nvidia-smi first. No fitting for pre-existing 4996 neural or 97862 context endpoints.",
+        execution="Use a fresh output directory for fitting with existing immutable 4B assets. Run training steps on a CUDA GPU with sufficient free VRAM. No fitting for pre-existing 4996 neural or 97862 context endpoints.",
         verification="Run code.sha256 from project root, all other manifests from their parent directory. verify requires local training artifacts, no training. Refit may vary at floating-point precision. Seed 1 only.",
         s3_replay="Deterministic torch reductions, CUBLAS_WORKSPACE_CONFIG=:4096:8. Against archived development predictions max relative discrepancy 1.532e-5 or less, within initial 2e-5 relative tolerance."))
     keys=["s3/SHA256SUMS","s4/SHA256SUMS","s3_check.json","input_check.json","reproduction.json","runs.sha256","code.sha256"]

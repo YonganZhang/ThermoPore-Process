@@ -1,0 +1,22 @@
+[
+  {
+    "seed": 1,
+    "amplitude_A": 1e-05,
+    "pld": 5.28331,
+    "lcd": 7.62522,
+    "void_fraction": 0.58612,
+    "surface_area_m2g": 1421.29,
+    "surface_area_m2cm3": 1405.19,
+    "zeo_density": 0.988669
+  },
+  {
+    "seed": 2,
+    "amplitude_A": 2e-05,
+    "pld": 5.28329,
+    "lcd": 7.62509,
+    "void_fraction": 0.58612,
+    "surface_area_m2g": 1421.27,
+    "surface_area_m2cm3": 1405.17,
+    "zeo_density": 0.988669
+  }
+]

@@ -6,7 +6,7 @@
 
 Official open-science code, benchmark summaries, and non-isothermal fixed-bed process interfaces for:
 
-> **Thermodynamically Consistent Porous-Material Foundation Modeling Bridges the Material–Process Disconnect Across Energy Gas Separations**
+> **Thermodynamically consistent porous-material foundation model resolves the material–process disconnect in energy gas separations**
 
 <p align="center">
   <img src="figures/Fig1_Architecture.png" width="92%" alt="ThermoPore-Process Architecture" />
@@ -25,15 +25,37 @@ Official open-science code, benchmark summaries, and non-isothermal fixed-bed pr
 ThermoPore-Process/
 ├── src/                  # Dual-branch physics model, CUDA multi-probe kernel, fixed-bed PDE & TEA modules
 ├── tests/                # Automated physical-law, split-isolation, and process-balance unit tests
+├── splits/               # ID, family, raw CIF hash and fold manifests, including the 277 held-out IDs
 ├── data_summary/         # Curated verified benchmark, blind-evaluation, disconnect & process summary tables
 ├── figures/              # Publication figures (Fig. 1–6, Fig. S1–S4) and plotting scripts
 ├── REPRODUCE.md          # Step-by-step environment & reproduction instructions
 ├── DATA_LICENSES.md      # Upstream dataset citations and license attributions
-├── requirements.txt      # Pinned scientific computing dependencies
+├── requirements.txt      # Required scientific computing dependencies
 ├── SHA256SUMS.txt        # Integrity manifest for bundled benchmark summaries and figures
 └── LICENSE               # MIT License
 ```
 
 ## Quick Verification
 
-See [REPRODUCE.md](REPRODUCE.md) for environment setup, unit testing, and upstream dataset placement.
+After installing dependencies, check the published results offline from the repository root.
+
+```bash
+python src/verify_paper_tables.py
+sha256sum --strict -c SHA256SUMS.txt
+```
+
+The first command checks Table 1, Tables S1a, S2a, S2b and S3, and the numerical summaries for Figures 2–6. It uses only data_summary and splits. No checkpoints or GPU are required. See [REPRODUCE.md](REPRODUCE.md) for environment setup, unit testing, and upstream dataset placement.
+
+## Run a CIF on CPU
+
+The example includes a development crystal and a copy of the frozen 97,862-structure checkpoint. Run from the repository root after installing the dependencies.
+
+```bash
+python src/predict_cif.py examples/hMOF-3001056.cif --weights examples/unified_97862.pt --geometry examples/hMOF-3001056.geometry.json
+python src/predict_cif.py examples/YIWNIB_clean.cif --task all --weights ThermoPore-Process-v1.0-weights.tar.gz --pressure 0 0.1 1 10
+python src/predict_cif.py sample.cif --weights ThermoPore-Process-v1.0-weights.tar.gz --pressure 0 0.1 1 2.5 --format csv --output predictions.csv
+```
+
+JSON includes the six site parameters for each pure gas, CO2 and N2. CIF-only mode estimates five geometry descriptors with Zeo++. Use matching MOFdb descriptors to reproduce an existing input. Read [the reproduction guide](REPRODUCE.md) for numerical limits, weight checksums and the development process tables.
+
+The release archive enables --task ch4n2 for equimolar competitive uptake, --task c3 for propane/propylene Henry selectivity, and --task all for both plus pure CO2/N2. The default is --task co2n2. Transfer inference runs at 298 K. The reported fold dispersion does not quantify calibrated uncertainty.

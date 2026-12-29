@@ -10,11 +10,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
-sys.path.insert(0, './_figures/scripts')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, draw_spbnet_box_panel
 
-ROOT = Path('.')
-OUT_DIR = ROOT / '_figures'
+ROOT = Path(__file__).resolve().parents[2]
+OUT_DIR = ROOT / 'reproduced'
 
 C_GREY = '#C8D1D7'
 C_SPB = '#5882A6'
@@ -28,10 +28,12 @@ def main():
     font_name = setup_fuel_style()
     rng = np.random.default_rng(2026)
 
-    core_al = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/unified/core_review/aligned.csv')
-    hmof_al = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/export_for_process_4b_unified/aligned.csv')
-    mix_z = np.load(ROOT / 'outputs/stage3_q3_arch/affinity_checked/mix_joined.npz', allow_pickle=True)
-    mix_j = json.loads((ROOT / 'outputs/stage3_q3_arch/mixture_pressure.json').read_text())
+    core_al = pd.read_csv(ROOT / 'data_summary/replay/core.csv.xz')
+    c12 = pd.read_csv(ROOT / 'data_summary/replay/core_12.csv.xz')
+    c12_mae = c12[c12['metric'] == 'mae'].set_index('gas')
+    hmof_al = pd.read_csv(ROOT / 'data_summary/replay/hmof.csv.xz')
+    mix_z = np.load(ROOT / 'data_summary/replay/mix_joined.npz', allow_pickle=False)
+    mix_j = json.loads((ROOT / 'data_summary/replay/mixture_pressure.json').read_text())
 
     # Match SpbNet Fig. 6 exact aspect ratio (~1.14) for <=5% AR QA pass
     fig = plt.figure(figsize=(7.6, 6.65), dpi=300)
@@ -54,8 +56,8 @@ def main():
     ax_a.axhspan(-0.1, 0.0, color='#F8ECEC', alpha=0.65, zorder=1)
     ax_a.axhline(0.0, color='#94A3B8', ls=':', lw=0.7, zorder=2)
     ax_a.plot(ps, piv_t.loc[sid].values, color='#000000', lw=1.35, marker='o', ms=4.0, label='GCMC truth', zorder=4)
-    ax_a.plot(ps, piv_u.loc[sid].values, color=C_UNIF, lw=1.4, marker='D', ms=3.8, label='Unified (0% viol.)', zorder=5)
-    ax_a.plot(ps, piv_s.loc[sid].values, color=C_SPB, lw=1.3, ls='--', marker='s', ms=3.8, label='SpbNet (29% viol.)', zorder=3)
+    ax_a.plot(ps, piv_u.loc[sid].values, color=C_UNIF, lw=1.4, marker='D', ms=3.8, label='Unified (0% anomalies)', zorder=5)
+    ax_a.plot(ps, piv_s.loc[sid].values, color=C_SPB, lw=1.3, ls='--', marker='s', ms=3.8, label='SpbNet (29% anomalies)', zorder=3)
     ax_a.annotate('Non-monotonic drop', xy=(0.5, float(piv_s.loc[sid, 0.5])), xytext=(0.45, 1.50),
                   arrowprops=dict(arrowstyle='->', color='#000000', lw=0.65), fontsize=6.2, ha='center')
     ax_a.text(0.011, 1.52, sid, fontsize=6.3, ha='left', va='top')
@@ -86,10 +88,10 @@ def main():
                  marker='o', label='Xe (20%)', zorder=4)
     ax_b.scatter(kr_t, kr_p, s=11, color=C_SPB, alpha=0.68, edgecolors='#000000', linewidths=0.2,
                  marker='s', label='Kr (80%)', zorder=3)
-    xe_mae = mix_j['clean_nonblind']['interp_5bar']['component_5bar']['Xe']['mae']
-    kr_mae = mix_j['clean_nonblind']['interp_5bar']['component_5bar']['Kr']['mae']
-    ax_b.text(0.04, 0.94, f'Xe 5 bar: {xe_mae:.3f}', transform=ax_b.transAxes, fontsize=6.2, va='top')
-    ax_b.text(0.04, 0.84, f'Kr 5 bar: {kr_mae:.3f}', transform=ax_b.transAxes, fontsize=6.2, va='top')
+    xe_mae = float(np.nanmean(np.abs(xe_p - xe_t)))
+    kr_mae = float(np.nanmean(np.abs(kr_p - kr_t)))
+    ax_b.text(0.04, 0.94, f'Xe (1–10 bar): {xe_mae:.3f}', transform=ax_b.transAxes, fontsize=6.2, va='top')
+    ax_b.text(0.04, 0.84, f'Kr (1–10 bar): {kr_mae:.3f}', transform=ax_b.transAxes, fontsize=6.2, va='top')
     ax_b.set_xlim(0, lim_max)
     ax_b.set_ylim(0, lim_max)
     ax_b.set_xlabel('GCMC mixture uptake (mol kg$^{-1}$)')
@@ -107,32 +109,33 @@ def main():
     # Row 0 of bottom: Polar hMOF endpoints (CO2 q, CO2 Qst, N2 Qst) -> atom chemistry dominates!
     # Row 1 of bottom: Nonpolar CoREMOF endpoints (C3 S_inf, CH4 q, N2 q) -> multi-probe dominates!
     bot_specs = [
-        # (row, col, ylabel, unit, df, model_cols, colors, xlabels, clip_pct)
-        (0, 0, 'CO$_2$ uptake', 'mol kg$^{-1}$', hmof_al[hmof_al['task'].str.startswith('CO2_q_')],
+        # (row, col, gkey, ylabel, unit, df, model_cols, colors, xlabels, clip_pct)
+        (0, 0, None, 'CO$_2$ uptake', 'mol kg$^{-1}$', hmof_al[hmof_al['task'].str.startswith('CO2_q_')],
          ['spb_multi', 'phys_4996', 'geo_97862', 'unified_4996', 'unified_97862'],
          [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoProbe', 'Unif-4.9k', 'Unif-98k'], 96.5),
-        (0, 1, 'CO$_2$ heat', 'kJ mol$^{-1}$', hmof_al[hmof_al['task'].str.startswith('CO2_heat_')],
+        (0, 1, None, 'CO$_2$ heat', 'kJ mol$^{-1}$', hmof_al[hmof_al['task'].str.startswith('CO2_heat_')],
          ['spb_multi', 'phys_4996', 'phys_97862', 'unified_4996', 'unified_97862'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoCh-98k', 'Unif-4.9k', 'Unif-98k'], 97.5),
-        (0, 2, 'N$_2$ heat', 'kJ mol$^{-1}$', hmof_al[hmof_al['task'].str.startswith('N2_heat_')],
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'Unif-4.9k', 'Unif-98k'], 97.5),
+        (0, 2, None, 'N$_2$ heat', 'kJ mol$^{-1}$', hmof_al[hmof_al['task'].str.startswith('N2_heat_')],
          ['spb_multi', 'phys_4996', 'phys_97862', 'unified_4996', 'unified_97862'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoCh-98k', 'Unif-4.9k', 'Unif-98k'], 97.5),
-        (1, 0, 'C$_3$ $S_\\infty$', '', core_al[core_al['task'] == 'c3h6c3h8coremof'],
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'Unif-4.9k', 'Unif-98k'], 97.5),
+        (1, 0, 'C3', 'C$_3$ $S_\\infty$', '', core_al[core_al['task'] == 'c3h6c3h8coremof'],
          ['lightgbm', 'spb_multi', 'geo', 'phys_seed1', 'unified_seed1'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
-        (1, 1, 'CH$_4$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('CH4'))],
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
+        (1, 1, 'CH4', 'CH$_4$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('CH4'))],
          ['lightgbm', 'spb_multi', 'geo', 'phys_seed1', 'unified_seed1'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
-        (1, 2, 'N$_2$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('N2'))],
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
+        (1, 2, 'N2', 'N$_2$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('N2'))],
          ['lightgbm', 'spb_multi', 'geo', 'phys_seed1', 'unified_seed1'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
     ]
-    for r, c, ylbl, unit, sub, mcols, cols, xlbls, cpct in bot_specs:
+    for r, c, gkey, ylbl, unit, sub, mcols, cols, xlbls, cpct in bot_specs:
         ax = fig.add_subplot(bot_gs[r, c])
         errs = [np.abs(sub[m].values - sub['truth'].values) for m in mcols]
+        maes = [float(c12_mae.loc[gkey, m]) for m in mcols] if gkey is not None else None
         draw_spbnet_box_panel(
             ax, errs, cols, ylabel=ylbl, unit_str=unit,
-            xlabels=xlbls, show_xticks=True, rng=rng, clip_pct=cpct,
+            xlabels=xlbls, show_xticks=True, rng=rng, clip_pct=cpct, mae_override=maes,
         )
         if r == 0 and c == 0:
             ax.text(-0.28, 1.15, 'c', transform=ax.transAxes, fontsize=10, fontweight='bold')

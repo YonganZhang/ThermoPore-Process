@@ -1,0 +1,16 @@
+{
+  "seed":1, "full_epochs":20, "transfer_epochs":20, "atom_budget":6400, "max_batch":32,
+  "transfer_budget":2400, "transfer_batch":8,
+  "pressure_bar":{"CO2":[0.01,0.05,0.1,0.5,2.5],"CH4":[0.05,0.5,0.9,2.5,4.5],"N2":[0.09,0.9],"H2":[2,100]},
+  "reference_K":[298,298,298,77],
+  "units":["mol/kg","mol/kg","mol/kg","g/L"],
+  "heat_unit":"kJ/mol",
+  "full":"All 134097 clean nonblind structures including historical and unresolved families. CoRE transfer only. Fixed final epoch.",
+  "independent":"hMOF dev fit excludes validation and evaluation families. Previous pilot panel is nonblind development only. No Q3.3 access.",
+  "core":"C3 preserve existing five folds. Assign CH4/N2-only families to least populated methane fold. Next fold for validation. Aggregate OOF once per ID.",
+  "metrics":"Physical units per target. Absolute sum of the five largest squared residuals. P95 RMSE = RMS of residuals with absolute value at or above empirical 95th percentile, also report P95 absolute error. Report per-pressure and macro within gas.",
+  "gate":"CoRE first. Require strictly smaller MAE, absolute Top5 SSE, P95 RMSE and larger R2 than LightGBM and both SpbNet variants on C3 S_inf and methane/nitrogen 3-pressure uptake macro each. Stop at failed CoRE LightGBM gate. hMOF full curve metrics per gas. Require zero physical violations. No scale-up on incomplete evidence.",
+  "CH4N2":"Predict both tabulated gas loadings against the table pressure coordinate (effective curves, not pure-component isotherms). No Henry or selectivity label inputs.",
+  "numerical":"BF16 trunk FP32 analytical head, robust standardized residual, Qst supervision, fixed seed. H2 uses b_ref at 77 K, capacity in g/L. Qst via implicit fixed-loading derivative.",
+  "bed":"Reproduction diagnostic <=3 percentage points from paper model on both purity and recovery. Engineering targets tested separately. No screening until both calibrated including energy and cost."
+}

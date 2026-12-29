@@ -6,7 +6,7 @@ import numpy as np,json,zipfile,io,math
 from scipy.optimize import least_squares
 from families import atoms
 W=Q/'screen'
-AUTH='cards2-tell:a4ae384f-b4e5-4687-bf72-30fbabbb5e28'
+AUTH='published-q3panel'
 CO2=['hMOF-'+x for x in ['1003126','5032614','7003364','7003278','5077269']]
 CH4=[x+'_clean' for x in ['XILLEL','DIWNAA','BEPREV01']]
 def panel(h):

@@ -10,11 +10,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
-sys.path.insert(0, './_figures/scripts')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, draw_spbnet_box_panel
 
-ROOT = Path('.')
-OUT_DIR = ROOT / '_figures'
+ROOT = Path(__file__).resolve().parents[2]
+OUT_DIR = ROOT / 'reproduced'
 
 C_LGBM = '#C8D1D7'
 C_SPB = '#5882A6'
@@ -28,13 +28,13 @@ def main():
     font_name = setup_fuel_style()
     rng = np.random.default_rng(2026)
 
-    cbm_res = pd.read_csv(ROOT / 'outputs/stage3_q3_process/downstream_cbm/residuals.csv')
-    coal_97 = pd.read_csv(ROOT / 'outputs/stage3_q3_process/downstream_coal_unified/predicted_heat/unified_97862/process.csv')
-    coal_49 = pd.read_csv(ROOT / 'outputs/stage3_q3_process/downstream_coal_unified/predicted_heat/unified_4996/process.csv')
-    coal_97_m = pd.read_csv(ROOT / 'outputs/stage3_q3_process/downstream_coal_unified/predicted_heat/unified_97862/metrics.csv')
-    coal_49_m = pd.read_csv(ROOT / 'outputs/stage3_q3_process/downstream_coal_unified/predicted_heat/unified_4996/metrics.csv')
-    blind_p = pd.read_csv(ROOT / 'outputs/stage3_q3_process/blind_audit/process.csv')
-    blind_m = pd.read_csv(ROOT / 'outputs/stage3_q3_process/blind_audit/process_metrics.csv')
+    cbm_res = pd.read_csv(ROOT / 'data_summary/downstream_cbm_unified/residuals.csv')
+    coal_97 = pd.read_csv(ROOT / 'data_summary/replay/unified_97862_process.csv.xz')
+    coal_49 = pd.read_csv(ROOT / 'data_summary/replay/unified_4996_process.csv.xz')
+    coal_97_m = pd.read_csv(ROOT / 'data_summary/downstream_coal_metrics.csv')
+    coal_49_m = pd.read_csv(ROOT / 'data_summary/replay/unified_4996_metrics.csv.xz')
+    blind_p = pd.read_csv(ROOT / 'data_summary/replay/scored_process.csv.xz')
+    blind_m = pd.read_csv(ROOT / 'data_summary/blind_process_metrics.csv')
 
     fig = plt.figure(figsize=(7.2, 7.1), dpi=300)
     outer = gridspec.GridSpec(3, 1, figure=fig, height_ratios=[1.0, 1.05, 1.05], hspace=0.54)
@@ -43,15 +43,15 @@ def main():
     gs_c = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[2], wspace=0.34)
 
     # -----------------------------------------------------------------------
-    # Row 0 (a): 4A CBM Same-Downstream PDE Replay (n=40, 200 solves) - box+outlier
+    # Row 0 (a): 4A CBM Same-Downstream PDE Replay (n=40, 240 solves incl. Unified) - box+outlier
     # -----------------------------------------------------------------------
-    cbm_mods = ['lightgbm', 'spb_multi', 'pore', 'phys']
-    cbm_cols = [C_LGBM, C_SPB, C_GEO, C_UNIF]
-    cbm_lbls = ['LGBM', 'SpbNet', 'Geo', 'Phys']
+    cbm_mods = ['lightgbm', 'spb_multi', 'pore', 'phys', 'unified']
+    cbm_cols = [C_LGBM, C_SPB, C_GEO, C_U4996, C_UNIF]
+    cbm_lbls = ['LightGBM', 'SpbNet', 'Geo', 'Phys', 'Unified']
     cbm_kpis = [
-        ('CBM purity err', 'pp', 'purity_error'),
-        ('CBM recovery err', 'pp', 'recovery_error'),
-        ('CBM work err', 'kWh Nm$^{-3}$', 'work_error'),
+        ('CBM purity error', 'pp', 'purity_error'),
+        ('CBM recovery error', 'pp', 'recovery_error'),
+        ('CBM work error', 'kWh Nm$^{-3}$', 'work_error'),
     ]
     for ci, (ylbl, unit, col_k) in enumerate(cbm_kpis):
         ax = fig.add_subplot(gs_a[0, ci])
@@ -66,18 +66,22 @@ def main():
     # -----------------------------------------------------------------------
     # Row 1 (b): 4B Coal End-to-End PDE Replay (n=198 full, predicted uptake + predicted Qst)
     # -----------------------------------------------------------------------
-    # Build paired per-crystal absolute errors against oracle
+    # Build paired per-crystal absolute errors against oracle on the locked n=198 common panel
+    mem97 = pd.read_csv(ROOT / 'data_summary/replay/unified_97862_membership.csv.xz')
+    mem49 = pd.read_csv(ROOT / 'data_summary/replay/unified_4996_membership.csv.xz')
+    locked_common = set(mem97[mem97['common'] == True]['id']) & set(mem49[mem49['common'] == True]['id'])
     or97 = coal_97[(coal_97['model'] == 'oracle') & (coal_97['valid'] == True)].set_index('id')
     spb_p = coal_97[(coal_97['model'] == 'spb_multi') & (coal_97['valid'] == True)].set_index('id')
     u97_p = coal_97[(coal_97['model'] == 'unified_97862') & (coal_97['valid'] == True)].set_index('id')
     u49_p = coal_49[(coal_49['model'] == 'unified_4996') & (coal_49['valid'] == True)].set_index('id')
-    common_ids = sorted(set(or97.index) & set(spb_p.index) & set(u97_p.index) & set(u49_p.index))
+    common_ids = sorted(set(or97.index) & set(spb_p.index) & set(u97_p.index) & set(u49_p.index) & locked_common)
+    assert len(common_ids) == 198, f'Expected 198 locked common IDs, got {len(common_ids)}'
 
     coal_kpis = [
-        ('Coal purity err', 'pp', 'purity', 94.0),
-        ('Coal recov. err', 'pp', 'recovery', 94.0),
-        ('Coal work err', 'kWh t$^{-1}$', 'work', 92.0),
-        ('Coal cost err', 'USD t$^{-1}$', 'usd_t_30', 92.0),
+        ('Coal purity error', 'pp', 'purity', 94.0),
+        ('Coal recovery error', 'pp', 'recovery', 94.0),
+        ('Coal work error', 'kWh t$^{-1}$', 'work', 92.0),
+        ('Coal cost error', 'USD t$^{-1}$', 'usd_t_30', 92.0),
     ]
     for ci, (ylbl, unit, col_k, cpct) in enumerate(coal_kpis):
         ax = fig.add_subplot(gs_b[0, ci])
@@ -121,17 +125,17 @@ def main():
     # Overlay mean MAE trend + clean top MAE row (zero collision with scatter points)
     means_c = [float(np.mean(es_w)), float(np.mean(eu4_w)), float(np.mean(eu9_w))]
     ax_c.plot(xs, means_c, color='#000000', lw=1.5, ls='--', marker='s', ms=4.5,
-              markerfacecolor='#FFFFFF', markeredgecolor='#000000', zorder=6, label='Mean MAE')
+              markerfacecolor='#FFFFFF', markeredgecolor='#000000', zorder=6, label='Mean')
     ymax_c = max(float(es_w.max()), 35.0) * 1.18
     for xi, mv in zip(xs, means_c):
         ax_c.text(xi, ymax_c * 0.97, f'{mv:.1f}', ha='center', va='top', fontsize=6.2,
                   bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.85, pad=0.5))
 
     ax_c.set_xticks(xs)
-    ax_c.set_xticklabels(['SpbNet (153M)', 'Unified (4.9k)', 'Unified (97.9k)'])
+    ax_c.set_xticklabels(['SpbNet (4.9k)', 'Unified (4.9k)', 'Unified (98k)'])
     ax_c.set_xlim(-0.38, 2.38)
     ax_c.set_ylim(-2.0, ymax_c * 1.05)
-    ax_c.set_ylabel('Blind coal work err (kWh t$^{-1}$)')
+    ax_c.set_ylabel('Blind coal work error (kWh t$^{-1}$)')
     ax_c.spines['top'].set_visible(False)
     ax_c.spines['right'].set_visible(False)
     ax_c.yaxis.grid(True, linestyle='--', linewidth=0.35, color='#CBD5E1', alpha=0.8)
@@ -162,17 +166,17 @@ def main():
         ax_d.scatter(np.full(len(cids), xi), arr, s=24, facecolor=col_hex, edgecolor='#000000', lw=0.45, marker=mk, zorder=4)
     means_d = [float(np.mean(e_lg)), float(np.mean(e_sp)), float(np.mean(e_ph)), float(np.mean(e_un))]
     ax_d.plot(xd, means_d, color='#000000', lw=1.5, ls='--', marker='s', ms=4.5,
-              markerfacecolor='#FFFFFF', markeredgecolor='#000000', zorder=6, label='Mean MAE')
+              markerfacecolor='#FFFFFF', markeredgecolor='#000000', zorder=6, label='Mean')
     ymax_d = 0.58
     for xi, mv in zip(xd, means_d):
         ax_d.text(xi, ymax_d * 0.97, f'{mv:.3f}', ha='center', va='top', fontsize=6.1,
                   bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.85, pad=0.5))
 
     ax_d.set_xticks(xd)
-    ax_d.set_xticklabels(['LGBM', 'SpbNet', 'Phys', 'Unified'])
+    ax_d.set_xticklabels(['LightGBM', 'SpbNet', 'Phys', 'Unified'])
     ax_d.set_xlim(-0.38, 3.38)
     ax_d.set_ylim(-0.02, ymax_d * 1.04)
-    ax_d.set_ylabel('Blind CBM work err (kWh Nm$^{-3}$)')
+    ax_d.set_ylabel('Blind CBM work error (kWh Nm$^{-3}$)')
     ax_d.spines['top'].set_visible(False)
     ax_d.spines['right'].set_visible(False)
     ax_d.yaxis.grid(True, linestyle='--', linewidth=0.35, color='#CBD5E1', alpha=0.8)

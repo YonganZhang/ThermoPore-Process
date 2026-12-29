@@ -25,7 +25,13 @@ class ProcessTests(unittest.TestCase):
         for c in ['DIWNAA_clean','hMOF-5014057']:
             r=PANEL[c]
             s=spec(c,r['task'],sum(r['q'],[]),r['heat'],r['rho'],16)
-            self.assertEqual(deck(*s[1:]),deck(*s[1:-1]))
+            # SciPy/BLAS changes the last digits of nonlinear fits. Check the
+            # refit numerically, then replay the exact archived coefficients.
+            import numpy as np
+            np.testing.assert_allclose(s[-1]['sites'], r['sites'], rtol=5e-5, atol=1e-10)
+            self.assertAlmostEqual(s[-1]['fit_rmse'], r['relative_rmse'], delta=1e-7)
+            frozen = dict(s[-1], sites=r['sites'])
+            self.assertEqual(deck(*s[1:-1], frozen), deck(*s[1:-1]))
 
     def test_matching(self):
         self.assertEqual(inputs('coal',['hMOF-5014057']),{'hMOF-5014057':0})

@@ -10,11 +10,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
-sys.path.insert(0, './_figures/scripts')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, draw_spbnet_box_panel
 
-ROOT = Path('.')
-OUT_DIR = ROOT / '_figures'
+ROOT = Path(__file__).resolve().parents[2]
+OUT_DIR = ROOT / 'reproduced'
 
 # Harmonized SCI Rose-Slate palette echoing SpbNet's calm desaturated progression
 C_LGBM = '#C8D1D7'      # Cool light grey
@@ -29,11 +29,11 @@ def main():
     font_name = setup_fuel_style()
     rng = np.random.default_rng(2026)
 
-    core_al = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/unified/core_review/aligned.csv')
-    c12 = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/unified/core_review/core_12.csv')
-    hmof_al = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/export_for_process_4b_unified/aligned.csv')
-    blind_al = pd.read_csv(ROOT / 'outputs/stage3_q3_blind/blind_277/aligned.csv')
-    blind_m = pd.read_csv(ROOT / 'outputs/stage3_q3_blind/blind_277/metrics.csv')
+    core_al = pd.read_csv(ROOT / 'data_summary/replay/core.csv.xz')
+    c12 = pd.read_csv(ROOT / 'data_summary/replay/core_12.csv.xz')
+    hmof_al = pd.read_csv(ROOT / 'data_summary/replay/hmof.csv.xz')
+    blind_al = pd.read_csv(ROOT / 'data_summary/replay/scored_errors.csv.xz')
+    blind_m = pd.read_csv(ROOT / 'data_summary/blind_277_metrics.csv')
 
     # Match SpbNet Fig. 3 exact aspect ratio (~1.26) for <=5% AR QA pass
     fig = plt.figure(figsize=(8.2, 6.15), dpi=300)
@@ -43,46 +43,48 @@ def main():
     # Row 0 (a): CoREMOF 5-Fold Zero-Leakage OOF (3 panels) + (d): Parameter Pareto (4th col)
     # -----------------------------------------------------------------------
     core_specs = [
-        ('C$_3$ $S_\\infty$', '', core_al[core_al['task'] == 'c3h6c3h8coremof'], 97.5),
-        ('CH$_4$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('CH4'))], 97.5),
-        ('N$_2$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('N2'))], 97.5),
+        ('C3', 'C$_3$ $S_\\infty$', '', core_al[core_al['task'] == 'c3h6c3h8coremof'], 97.5),
+        ('CH4', 'CH$_4$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('CH4'))], 97.5),
+        ('N2', 'N$_2$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('N2'))], 97.5),
     ]
     core_cols = ['lightgbm', 'spb_multi', 'geo', 'unified_seed1']
     core_colors = [C_LGBM, C_SPB, C_GEO, C_UNIF]
     core_lbls = ['LightGBM', 'SpbNet', 'Geo', 'Unified']
+    c12_mae = c12[c12['metric'] == 'mae'].set_index('gas')
 
-    for ci, (ylbl, unit, sub, cpct) in enumerate(core_specs):
+    for ci, (gkey, ylbl, unit, sub, cpct) in enumerate(core_specs):
         ax = fig.add_subplot(gs[0, ci])
         errs = [np.abs(sub[c].values - sub['truth'].values) for c in core_cols]
+        maes = [float(c12_mae.loc[gkey, c]) for c in core_cols]
         draw_spbnet_box_panel(
             ax, errs, core_colors, ylabel=ylbl, unit_str=unit,
-            xlabels=core_lbls, show_xticks=True, rng=rng, clip_pct=cpct,
+            xlabels=core_lbls, show_xticks=True, rng=rng, clip_pct=cpct, mae_override=maes,
         )
         if ci == 0:
             ax.text(-0.36, 1.12, 'a', transform=ax.transAxes, fontsize=10, fontweight='bold')
 
-    # Panel d (top-right): Parameter Efficiency Pareto (165-373x lighter)
+    # Panel d (top-right): Parameter Efficiency Pareto (165-373x lighter, single-run consistent)
     ax_d = fig.add_subplot(gs[0, 3])
     r2_sub = c12[c12['metric'] == 'r2']
     pts = [
         ('SpbNet', 153.34, float(r2_sub['spb_multi'].mean()), C_SPB, 'o', (-6, 10)),
         ('Geo', 7.59, float(r2_sub['geo'].mean()), C_GEO, 's', (-8, 0)),
         ('Unified', 0.584, float(r2_sub['unified_seed1'].mean()), C_UNIF, 'D', (8, 2)),
-        ('Phys', 0.086, float(r2_sub['phys_ensemble'].mean()), C_INK, '^', (0, -11)),
+        ('Phys', 0.086, float(r2_sub['phys_seed1'].mean()), C_INK, '^', (0, -11)),
     ]
-    ax_d.plot([0.086, 0.584], [float(r2_sub['phys_ensemble'].mean()), float(r2_sub['unified_seed1'].mean())],
+    ax_d.plot([0.086, 0.584], [float(r2_sub['phys_seed1'].mean()), float(r2_sub['unified_seed1'].mean())],
               color=C_UNIF, lw=0.85, ls='--', alpha=0.7, zorder=2)
     for nm, pm, rv, ch, mk, (dx, dy) in pts:
         ax_d.scatter([pm], [rv], s=36 if nm != 'Unified' else 48, marker=mk,
                      facecolor=ch, edgecolor='#000000', lw=0.6, zorder=4)
         ax_d.annotate(nm, (pm, rv), xytext=(dx, dy), textcoords='offset points',
                       fontsize=5.9, ha='center' if dx == 0 else ('right' if dx < 0 else 'left'), va='center')
-    ax_d.annotate('165-373x', xy=(0.8, 0.94), xytext=(22.0, 0.85),
+    ax_d.annotate('165–373×', xy=(0.8, 0.94), xytext=(22.0, 0.85),
                   arrowprops=dict(arrowstyle='->', color='#000000', lw=0.65), fontsize=5.8, ha='center')
     ax_d.set_xscale('log')
     ax_d.set_xlim(0.03, 500)
     ax_d.set_ylim(0.58, 1.03)
-    ax_d.set_xlabel('Params (M)', labelpad=2)
+    ax_d.set_xlabel('Parameters (M)', labelpad=2)
     ax_d.set_ylabel('Mean $R^2$', labelpad=2)
     ax_d.spines['top'].set_visible(False)
     ax_d.spines['right'].set_visible(False)
@@ -117,13 +119,13 @@ def main():
     # -----------------------------------------------------------------------
     blind_specs = [
         ('hmof', 'CO2_q', 'Blind CO$_2$', 'mol kg$^{-1}$', ['lightgbm', 'spb_multi', 'unified_4996', 'unified_97862'],
-         [C_LGBM, C_SPB, C_U4996, C_UNIF], ['LGBM', 'SpbNet', 'Unif-4.9k', 'Unif-98k']),
+         [C_LGBM, C_SPB, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'Unif-4.9k', 'Unif-98k']),
         ('hmof', 'N2_q', 'Blind N$_2$', 'mol kg$^{-1}$', ['lightgbm', 'spb_multi', 'unified_4996', 'unified_97862'],
-         [C_LGBM, C_SPB, C_U4996, C_UNIF], ['LGBM', 'SpbNet', 'Unif-4.9k', 'Unif-98k']),
+         [C_LGBM, C_SPB, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'Unif-4.9k', 'Unif-98k']),
         ('core', 'CH4_loading', 'Blind CH$_4$', 'mol kg$^{-1}$', ['lightgbm', 'spb_multi', 'phys', 'unified'],
-         [C_LGBM, C_SPB, C_GEO, C_UNIF], ['LGBM', 'SpbNet', 'Phys', 'Unified']),
+         [C_LGBM, C_SPB, C_GEO, C_UNIF], ['LightGBM', 'SpbNet', 'Phys', 'Unified']),
         ('core', 'N2_loading', 'Blind N$_2$', 'mol kg$^{-1}$', ['lightgbm', 'spb_multi', 'phys', 'unified'],
-         [C_LGBM, C_SPB, C_GEO, C_UNIF], ['LGBM', 'SpbNet', 'Phys', 'Unified']),
+         [C_LGBM, C_SPB, C_GEO, C_UNIF], ['LightGBM', 'SpbNet', 'Phys', 'Unified']),
     ]
     bm_mac = blind_m[(blind_m['metric'] == 'mae') & (blind_m['target'] == 'macro')]
     for ci, (ds, pan, ylbl, unit, mods, cols, xlbls) in enumerate(blind_specs):
@@ -132,7 +134,7 @@ def main():
         errs, maes = [], []
         for m in mods:
             sm = sub[sub['model'] == m]
-            errs.append(np.abs(sm['prediction'].values - sm['truth'].values))
+            errs.append(sm['abs_error'].values)
             rm = bm_mac[(bm_mac['dataset'] == ds) & (bm_mac['panel'] == pan) & (bm_mac['model'] == m)]
             maes.append(float(rm['value'].iloc[0]) if len(rm) else None)
         draw_spbnet_box_panel(

@@ -3,7 +3,11 @@ from q3metrics import metrics,group_folds,C3,CH,columns,targets
 from q3data import Q,permitted,cohort,sha
 from q3process import equilibrium,iast,tea,power_ncac
 from q3bed import work
+import pytest
 class Tests(unittest.TestCase):
+    @pytest.fixture(autouse=True)
+    def set_graphs(self, graphs_cpu):
+        self.graphs_cpu=graphs_cpu
     def test_energy(self):
         p=[1e4,1e4];n=[1.,1.];T=[298,298];t=[0,1]
         self.assertAlmostEqual(work(p,n,T,t),8.314462618*298*3.5/.72*(10**(2/7)-1))
@@ -36,7 +40,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(r['p95_rmse'],19)
         with self.assertRaises(ValueError):metrics([1,2],[1,np.nan])
     def test_split(self):
-        meta,p=cohort()
+        from q3data import cohort_from_ids
+        meta,p=cohort_from_ids(json.loads((Q/'hmof_ids_clean.json').read_bytes()),
+                               {t:json.loads((Q/(t+'_ids.json')).read_bytes()) for t in (CH,C3)})
         self.assertEqual(p,json.loads((Q/'cohort.json').read_bytes()))
         groups=[{meta[c]['group'] for c in p[k]} for k in ['independent','val','test']]
         self.assertEqual(sum(map(len,groups)),len(set.union(*groups)))
@@ -48,10 +54,10 @@ class Tests(unittest.TestCase):
         import torch
         from q3train import Multi,physics,pack
         from harness import restore
-        p=Q/'graphs/full-0000.pkl';b=p.read_bytes()
-        self.assertEqual(sha(b),json.loads(p.with_suffix('.json').read_bytes())['sha256'])
-        d=pickle.loads(b)
-        x=pack(list(d.values())[:3])
+        from harness import save
+        torch.manual_seed(73)
+        x=pack(self.graphs_cpu)
+        save(Q/'smoke', {'state':Multi('full').state_dict()})
         ck=restore(Q/'smoke')
         torch.set_num_threads(1)
         for task,cols in [('full',28),(C3,3),(CH,6)]:

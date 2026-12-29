@@ -12,11 +12,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
-sys.path.insert(0, './_figures/scripts')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, fs
 
-ROOT = Path('.')
-OUT_DIR = ROOT / '_figures'
+ROOT = Path(__file__).resolve().parents[2]
+OUT_DIR = ROOT / 'reproduced'
 
 C_SLATE = '#5882A6'
 C_SAGE = '#5E9680'
@@ -29,13 +29,13 @@ C_GREY = '#C8D1D7'
 def main():
     font_name = setup_fuel_style()
 
-    sav = pd.read_csv(ROOT / 'outputs/stage3_q3_process/savings.csv')
-    cyc = pd.read_csv(ROOT / 'outputs/stage3_q3_process/cycles.csv')
-    gas_scr = pd.read_csv(ROOT / 'outputs/stage3_q3_process/gas_screen.csv')
-    gas_mesh = pd.read_csv(ROOT / 'outputs/stage3_q3_process/gas_mesh.csv')
-    c3 = pd.read_csv(ROOT / 'outputs/stage3_pilot/c3h6c3h8coremof.csv')
-    tsd = pd.read_csv(ROOT / 'outputs/stage3_pilot/tsd.csv').rename(columns={'0': 'TSD_C'})
-    h2 = pd.read_csv(ROOT / 'outputs/stage3_q3/screen/hydrogen/library.csv')
+    sav = pd.read_csv(ROOT / 'data_summary/coal_vsa_savings.csv')
+    cyc = pd.read_csv(ROOT / 'data_summary/replay/cycles.csv.xz')
+    gas_scr = pd.read_csv(ROOT / 'data_summary/gas_screen.csv')
+    gas_mesh = pd.read_csv(ROOT / 'data_summary/gas_mesh.csv')
+    c3 = pd.read_csv(ROOT / 'data_summary/replay/c3.csv.xz')
+    tsd = pd.read_csv(ROOT / 'data_summary/replay/tsd.csv.xz').rename(columns={'0': 'TSD_C'})
+    h2 = pd.read_csv(ROOT / 'data_summary/replay/h2.csv.xz')
 
     cmap = fs.default_colormap(diverging=False)
     fig = plt.figure(figsize=(7.6, 6.3), dpi=300)
@@ -59,27 +59,34 @@ def main():
     ref_13x = {obj: float(sav[sav['objective'] == obj]['13X'].iloc[0]) for obj in ['work', 'cost10', 'cost30', 'cost50']}
     ref_calf = {obj: float(sav[sav['objective'] == obj]['CALF-20'].iloc[0]) for obj in ['work', 'cost10', 'cost30', 'cost50']}
 
-    # Dominance region below 13X work & cost30
-    ax_a.add_patch(plt.Rectangle((110, 12.0), ref_13x['work'] - 110.0, ref_13x['cost30'] - 12.0,
+    # True Pareto minimum-cost operating point specific work (kWh/t) matching each material's cost10/30/50 row
+    pf = pd.read_csv(ROOT / 'data_summary/coal_vsa_pareto_front.csv')
+    def get_cost_work(mid):
+        sub = pf[(pf['id'] == mid) & (pf['valid'] == True) & (pf['hit'] == True)].sort_values('cost30')
+        return float(sub['work'].iloc[0])
+
+    # Dominance region below 13X min-cost work & cost30
+    w_13x_cost = get_cost_work('13X')
+    ax_a.add_patch(plt.Rectangle((110, 12.0), w_13x_cost - 110.0, ref_13x['cost30'] - 12.0,
                                  facecolor='#E8F3EC', edgecolor='none', alpha=0.52, zorder=0))
-    ax_a.axvline(ref_13x['work'], color=C_SLATE, ls=':', lw=0.75, zorder=1)
+    ax_a.axvline(w_13x_cost, color=C_SLATE, ls=':', lw=0.75, zorder=1)
     ax_a.axhline(ref_13x['cost30'], color=C_SLATE, ls=':', lw=0.75, zorder=1)
 
     mats = [
-        ('hMOF-5032952', get_sav('hMOF-5032952', 'work'), get_sav('hMOF-5032952', 'cost10'),
-         get_sav('hMOF-5032952', 'cost30'), get_sav('hMOF-5032952', 'cost50'), C_CRIMSON, (-2, 13), 'left', 'top'),
-        ('hMOF-5032614', get_sav('hMOF-5032614', 'work'), get_sav('hMOF-5032614', 'cost10'),
-         get_sav('hMOF-5032614', 'cost30'), get_sav('hMOF-5032614', 'cost50'), C_ROSE, (0, -14), 'center', 'bottom'),
-        ('hMOF-5017303', get_sav('hMOF-5017303', 'work'), get_sav('hMOF-5017303', 'cost10'),
-         get_sav('hMOF-5017303', 'cost30'), get_sav('hMOF-5017303', 'cost50'), C_SAGE, (0, 12), 'center', 'top'),
-        ('13X', ref_13x['work'], ref_13x['cost10'], ref_13x['cost30'], ref_13x['cost50'], C_SLATE, (6, 8), 'left', 'top'),
-        ('CALF-20', ref_calf['work'], ref_calf['cost10'], ref_calf['cost30'], ref_calf['cost50'], C_INK, (5, 11), 'left', 'top'),
+        ('hMOF-5032952', get_cost_work('hMOF-5032952'), get_sav('hMOF-5032952', 'cost10'),
+         get_sav('hMOF-5032952', 'cost30'), get_sav('hMOF-5032952', 'cost50'), C_CRIMSON, (2, 18), 'left', 'top', True),
+        ('hMOF-5032614', get_cost_work('hMOF-5032614'), get_sav('hMOF-5032614', 'cost10'),
+         get_sav('hMOF-5032614', 'cost30'), get_sav('hMOF-5032614', 'cost50'), C_ROSE, (8, -16), 'left', 'bottom', True),
+        ('hMOF-5017303', get_cost_work('hMOF-5017303'), get_sav('hMOF-5017303', 'cost10'),
+         get_sav('hMOF-5017303', 'cost30'), get_sav('hMOF-5017303', 'cost50'), C_SAGE, (0, 16), 'center', 'top', True),
+        ('13X', w_13x_cost, ref_13x['cost10'], ref_13x['cost30'], ref_13x['cost50'], C_SLATE, (6, 8), 'left', 'top', False),
+        ('CALF-20', get_cost_work('CALF-20'), ref_calf['cost10'], ref_calf['cost30'], ref_calf['cost50'], C_INK, (5, 11), 'left', 'top', False),
     ]
 
     # Connect 30 USD/kg cost30 frontier across the 3 MOF winners
     ax_a.plot([m[1] for m in mats[:3]], [m[3] for m in mats[:3]], color=C_CRIMSON, lw=1.15, ls='--', alpha=0.75, zorder=3)
 
-    for idx_m, (nm, wk, c10, c30, c50, ch, offs, ha_v, anchor_pos) in enumerate(mats):
+    for idx_m, (nm, wk, c10, c30, c50, ch, offs, ha_v, anchor_pos, use_arr) in enumerate(mats):
         # Vertical 10-to-50 USD/kg cost-range capsule
         ax_a.plot([wk, wk], [c10, c50], color='#FFFFFF', lw=4.2, solid_capstyle='round', zorder=4)
         ax_a.plot([wk, wk], [c10, c50], color=ch, lw=2.2, solid_capstyle='round', zorder=5)
@@ -90,11 +97,13 @@ def main():
         ax_a.scatter([wk], [c50], s=24, marker='s', facecolor=ch, edgecolor='#000000', lw=0.65, zorder=6,
                      label='50 USD kg$^{-1}$' if idx_m == 0 else None)
         anchor_y = c10 if anchor_pos == 'bottom' else c50
+        arr = dict(arrowstyle='->', color='#000000', lw=0.55, shrinkA=1, shrinkB=3) if use_arr else None
         ax_a.annotate(nm, (wk, anchor_y), xytext=offs, textcoords='offset points',
                       fontsize=5.9, ha=ha_v, va='center',
-                      bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.86, pad=0.3), zorder=8)
+                      bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.86, pad=0.3),
+                      arrowprops=arr, zorder=8)
 
-    ax_a.text(111.8, 26.8, '-7.2% work, -23% cost', fontsize=5.9, ha='left', va='top',
+    ax_a.text(111.8, 26.8, '-7.6% work, -23% cost', fontsize=5.9, ha='left', va='top',
               bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.84, pad=0.4))
     ax_a.set_xlim(111.0, 134.8)
     ax_a.set_ylim(11.6, 27.8)
@@ -136,7 +145,6 @@ def main():
     opt_pts = [
         ('IXURID_clean', 95.308, 99.986, 'D', (-12, -22)),
         ('XILLEL_clean', 91.439, 99.986, 'D', (-36, -12)),
-        ('PIDMEV01_clean', 92.129, 87.669, 's', (-42, -16)),
         ('DIWNAA_clean', 84.676, 71.607, '^', (16, -16)),
     ]
     for idx_o, (name, p_def, r_def, mk, offs) in enumerate(opt_pts):
@@ -157,7 +165,7 @@ def main():
             arrowprops=dict(arrowstyle='->', color='#000000', lw=0.6), zorder=7,
         )
 
-    ax_b.text(96.8, 91.2, 'Double-90', fontsize=5.9, ha='right', va='bottom',
+    ax_b.text(96.8, 91.2, 'Dual-90%', fontsize=5.9, ha='right', va='bottom',
               bbox=dict(facecolor='#E8F3EC', edgecolor='none', alpha=0.85, pad=0.3))
     ax_b.set_xlim(79.5, 97.2)
     ax_b.set_ylim(59.5, 103.5)
@@ -189,7 +197,7 @@ def main():
     sc_c = ax_c.scatter(norm_tsd['S_inf'], norm_tsd['S_1bar'], c=norm_tsd['TSD_C'].clip(200, 500),
                         cmap=cmap, vmin=200, vmax=500, s=13, alpha=0.82, edgecolors='#475569', lw=0.2, zorder=4)
     ax_c.scatter(rev['S_inf'], rev['S_1bar'], s=15, color=C_CRIMSON, alpha=0.85, edgecolors='#000000',
-                 lw=0.25, marker='v', label='Reversed (131)', zorder=5)
+                 lw=0.25, marker='v', label='Reversed (123)', zorder=5)
     cbar_c = fig.colorbar(sc_c, ax=ax_c, pad=0.02, fraction=0.05)
     cbar_c.set_label('$T_{\\mathrm{d}}$ ($^\\circ$C)')
 
@@ -222,7 +230,7 @@ def main():
     hb_p = ax_d.hexbin(h2v['g_L_100bar'], h2v['usable_g_L'], gridsize=42, bins='log',
                        cmap=cmap, mincnt=1, linewidths=0.1, zorder=2)
     cbar_d = fig.colorbar(hb_p, ax=ax_d, pad=0.02, fraction=0.05)
-    cbar_d.set_label('log$_{10}$(MOFs)')
+    cbar_d.set_label('MOF count')
 
     # Highlight winner hMOF-5027999 and static #1 hMOF-5030110
     w_row = h2v[h2v['id'] == 'hMOF-5027999']

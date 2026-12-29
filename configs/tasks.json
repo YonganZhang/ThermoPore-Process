@@ -1,0 +1,6 @@
+{
+ "heat":{"columns":["Cv_molar_250.00","Cv_molar_275.00"],"indices":[0,2],"unit":"J/mol/K","protocol":"bf16_reset_pooler_val_mse"},
+ "c3h6c3h8coremof":{"columns":["C3H8_C3H6_Selectivity_infinite","C3H8_Henry_298K","C3H6_Henry_298K","C3H6_loadings","C3H8_loadings"],"indices":[6,4,5,1,0],"unit":"ratio,Henry,Henry,mol/kg,mol/kg","protocol":"official_fp16_keep_pooler_val_mae"},
+ "N2":{"columns":["N2-298-0.9"],"indices":[2],"unit":"mol/kg","protocol":"official_fp16_keep_pooler_val_mae","table":"hmof"},
+ "CO2":{"columns":["CO2_q_0.01","CO2_q_0.05","CO2_q_0.1","CO2_q_0.5","CO2_q_2.5","CO2_heat_0.01","CO2_heat_0.05","CO2_heat_0.1","CO2_heat_0.5","CO2_heat_2.5"],"unit":"mol/kg,kJ/mol","protocol":"bf16_keep_pooler_val_mae"}
+}

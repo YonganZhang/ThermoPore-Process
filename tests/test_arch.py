@@ -1,18 +1,20 @@
 import numpy as np
 import torch
 
-from arch_data import membership
 from arch_mix import henry
 from arch_net import C3, CH, MODES, PoreCavNet, R, binary, pure
 from arch_prepare import compact
-from q3data import graphs
 
 
 def test_domains():
-    _m, p, _f = membership()
+    import json
+    from pathlib import Path
+    from q3data import Q
+    p = json.loads((Q / 'cohort.json').read_bytes())
     assert len(p[C3]) == 1083 and len(p[CH]) == 3039
     assert len(p["full"]) == 134097
-    h = henry()
+    h = json.loads((Path(__file__).resolve().parents[1] / 'data_summary/henry_check.json').read_bytes())
+    assert h["max_relative"] < .0055
     assert h["paired"] == 1248 and h["above_0055"] == 0
 
 
@@ -41,8 +43,8 @@ def test_mixture():
     assert (q[:, :, 0] == 0).all() and (q.diff() >= 0).all() and (q.sum(1) < a.sum()).all()
 
 
-def test_rotation():
-    x = list(next(iter(next(graphs("core")).values())))
+def test_rotation(graphs_cpu):
+    x = list(graphs_cpu[0])
     a = compact(x)
     Q = np.linalg.qr(np.random.default_rng(42).normal(size=(3, 3)))[0]
     Q[:, 0] *= -1
@@ -240,3 +242,26 @@ def test_ablation_gains_and_matching_seeds():
         assert np.sign(row["gain"]) == np.sign(row["ci_low"]) == np.sign(row["ci_high"]) == sign
         assert row["seed_wins"] == (3 if sign > 0 else 0)
         assert row["fold_p"] == (0.0625 if sign else 1.0)
+
+
+def test_henry_missing_and_mismatch(tmp_path, monkeypatch):
+    import arch_mix as mix
+    import json
+    monkeypatch.setattr(mix, "D", tmp_path)
+    monkeypatch.setattr(mix, "O", tmp_path)
+    packed = tmp_path / "extra_benchmarks" / C3 / "packed"
+    packed.mkdir(parents=True)
+    (packed / "splits.json").write_text(json.dumps({"train": ["a","b","c"]}))
+    (tmp_path / (C3 + ".csv")).write_text("id,4,5,6\na,6,2,3\nb,3,1,2\nc,nan,1,1\n")
+    audit = henry()
+    assert (audit["paired"], audit["above_0055"], audit["max_relative"]) == (2,1,.5)
+
+
+def test_exported_selectivity_uses_propane_over_propylene():
+    from arch_net import henry_rows
+    values = np.array([[1.5, 0.006, 0.004], [0.5, 0.002, 0.004]])
+    rows = henry_rows(["first", "second"], [0, 2], values)
+    assert [r["sample_id"] for r in rows] == ["first", "second"]
+    assert [r["fold"] for r in rows] == [0, 2]
+    for row in rows:
+        assert row["selectivity"] == row["k_c3h8"] / row["k_c3h6"]

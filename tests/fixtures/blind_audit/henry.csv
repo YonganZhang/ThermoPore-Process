@@ -1,0 +1,5 @@
+model,profiles,testable,nonpositive_S,identity_bad,max_relative_error
+lightgbm_c3,265,0,0,,
+spb_multi_c3,265,265,0,265,4.590399698199163
+unified_c3,265,265,0,0,0.0
+unified_ensemble_c3,265,265,0,0,0.0

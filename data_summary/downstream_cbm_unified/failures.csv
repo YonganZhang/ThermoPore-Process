@@ -1,0 +1,7 @@
+model,n,raw_bad,raw_reject,fit_failure,fit_budget_exhausted,fit_rmse_gt_10pct,solver_failure,quality_failure,valid,failed_ids
+oracle,40,0,0,0,5,1,0,0,40,
+pore,40,0,0,0,0,0,0,0,40,
+spb_multi,40,0,0,0,0,0,0,0,40,
+lightgbm,40,0,0,0,3,0,0,0,40,
+phys,40,0,0,0,0,0,0,0,40,
+unified,40,0,0,0,0,0,0,0,40,

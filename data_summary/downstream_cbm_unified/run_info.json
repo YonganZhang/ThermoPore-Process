@@ -1,0 +1,52 @@
+{
+ "baselines": "Archived original PDE runs validated by ledger and deck. Oracle replayed from unchanged 40 decks. No data imputation. Positive paired gain is lower Unified error. Regret undefined for infeasible or empty proposals.",
+ "binary_sha256": "347ac072aee8314313ce6ea02e8c4f9c45ed1d5f7d398b4f1ee1de3c85ea97c5",
+ "bootstrap": {
+  "method": "resample families within each fold",
+  "replicates": 5000,
+  "seed": 20261228
+ },
+ "complete_oof": 3024,
+ "density_factor": 0.65,
+ "feed_ch4": 0.5,
+ "heat_kJ_mol": [
+  18,
+  12
+ ],
+ "models": {
+  "lightgbm": "LightGBM",
+  "oracle": "label EDSL",
+  "phys": "PoreCavNet-Phys",
+  "pore": "PoreCavNet-Geo",
+  "spb_multi": "SpbNet multi-task",
+  "unified": "Unified OOF seed 1"
+ },
+ "numpy": "2.2.6",
+ "panel": 40,
+ "scipy": "1.15.2",
+ "seed": 1,
+ "skarstrom": "0.26.1",
+ "solver_input": [
+  125,
+  35,
+  120,
+  190000,
+  10000,
+  40,
+  null,
+  1
+ ],
+ "source_sha256": {
+  "outputs/stage3_q310/cbm.py": "04b742c09bdf43b8e5afe45208ed4c00d9cca4d517937dac32a96e9d2b376650",
+  "outputs/stage3_q310/run_beds.py": "72021378accd22da31e11bd87fc9311fb652ee465de858c1bbd15891bba3a7c2",
+  "outputs/stage3_q3_arch/unified/core_review/aligned.csv": "54fe75fca38b9b3d354fb38344ca720d43d20d585c02460587ba685cecba624f",
+  "outputs/stage3_q3_process/downstream_cbm/frozen.json": "92d5afa3b15292e96e5ae330768e5b539d07246580737a18e84aea94042db79c",
+  "outputs/stage3_q3_process/downstream_cbm/process.csv": "c4134af41790c54524ef873fb2cdf1ea603a128ad54c0cb64aebc5f577974482"
+ },
+ "temperature_K": 298,
+ "units": {
+  "purity": "%",
+  "recovery": "%",
+  "work": "kWh/Nm3 CH4 (273.15 K, 101325 Pa)"
+ }
+}

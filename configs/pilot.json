@@ -1,0 +1,12 @@
+{
+ "seeds":[7,19,43],"folds":[0,1,2,3,4],
+ "A":"2000 dev IDs from prepacked hMOF with complete CO2 heat/uptake. 1600 train from largest topology fold, up to 200 each validation and evaluation from disjoint remaining folds. Fixed split across seeds.",
+ "B":"C3 dev only, rotate five evaluation folds with following fold validation, other three train, seed 7.",
+ "epochs":20,"atom_budget":2400,"max_batch":8,
+ "gate":"mean across A seeds for low-pressure MAE, strict simultaneous B wins on S_inf MAE and worst-five SSE fraction against both SpbNet variants on >=4 folds; fail on any nonzero physics violations or <15 structures/s on either representative training profile",
+ "pressures":[0.01,0.05,0.1,0.5,2.5],"temperatures":[298],
+ "single":"one official pretrained model per scalar, identical primary labels",
+ "multi":"all targets, same labels as coupled model, no target supplied as input",
+ "metrics":"per-structure arithmetic MAE at physical scale, low P <=0.1 bar. Tail = SSE of five worst / SSE. Validation only for checkpoint selection.",
+ "models":["lightgbm","spb_single","spb_multi","direct","pore"]
+}

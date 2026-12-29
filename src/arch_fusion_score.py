@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from arch_net import henry_rows
+
 from arch_arrays import get
 from arch_close import recompute
 from arch_core_compare import REPS, RNG, check_values, compare, physical, references
@@ -144,16 +146,7 @@ def main():
         z, checks = replay(task, ids, y, meta, pop, folds, latent, run, sources)
         tables["replay"].extend(checks)
         if task == C3:
-            tables["henry"] = [
-                {
-                    "sample_id": c,
-                    "fold": fold[i],
-                    "selectivity": z[i, 0],
-                    "k_c3h6": z[i, 1],
-                    "k_c3h8": z[i, 2],
-                }
-                for i, c in enumerate(ids)
-            ]
+            tables["henry"] = henry_rows(ids, fold, z)
         names = columns(task)
         y = y[:, : len(names)]
         models = references(task, ids, y, fold, sources)

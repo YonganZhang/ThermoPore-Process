@@ -15,17 +15,22 @@ def permitted():
     rows=csv.DictReader(io.StringIO(checked('splits.csv',SPLIT).decode()))
     return {r['id']:r for r in rows if r['role'] in ('dev','retrospective_public_only','unresolved_audit_only')}
 def cohort():
+    tasks={}
+    for task in [C3,'ch4n2']:
+        with (O/(task+'.csv')).open() as f:
+            tasks[task]=[r['id'] for r in csv.DictReader(f)]
+    return cohort_from_ids(labels(), tasks)
+
+def cohort_from_ids(hmof_ids, task_ids):
+    """Rebuild membership from ID lists without requiring any targets."""
     meta=permitted()
-    h=sorted(labels())
+    h=sorted(hmof_ids)
     assert len(h)==134097 and set(h)<=meta.keys()
     A=json.loads(checked('pilot.json','61a225b6201537b62fa0155f97535b441a35f98ba115393985b3066c958592f0'))['A']
     omit={meta[c]['group'] for c in A[1]+A[2]}
     fit=[c for c in h if meta[c]['role']=='dev' and meta[c]['group'] not in omit]
     assert set(A[0])<=set(fit)
-    tasks={}
-    for task in [C3,'ch4n2']:
-        with (O/(task+'.csv')).open() as f:
-            tasks[task]=sorted(r['id'] for r in csv.DictReader(f) if meta[r['id']]['role']=='dev')
+    tasks={k:sorted(c for c in task_ids[k] if meta[c]['role']=='dev') for k in (C3,'ch4n2')}
     core=sorted(set().union(*tasks.values()))
     assert not {meta[c]['group'] for c in h}&{meta[c]['group'] for c in core}
     return meta,dict(full=h,independent=fit,val=A[1],test=A[2],core=core,**tasks)

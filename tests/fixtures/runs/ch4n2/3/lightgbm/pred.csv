@@ -1,0 +1,7 @@
+task,seed,sample_id,fold,kind,prediction
+CH4_loading_0.1,1,DIWNAA_clean,3,lightgbm,0.15179834794196112
+CH4_loading_1,1,DIWNAA_clean,3,lightgbm,1.1282082749859932
+CH4_loading_10,1,DIWNAA_clean,3,lightgbm,5.273719167561166
+N2_loading_0.1,1,DIWNAA_clean,3,lightgbm,0.03595366153849181
+N2_loading_1,1,DIWNAA_clean,3,lightgbm,0.3021568863893858
+N2_loading_10,1,DIWNAA_clean,3,lightgbm,1.5295497047329867

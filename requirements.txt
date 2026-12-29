@@ -1,5 +1,5 @@
 torch>=2.2.0
-numpy>=1.26.0
+numpy>=2.0
 scipy>=1.11.0
 pandas>=2.1.0
 scikit-learn>=1.4.0
@@ -9,3 +9,8 @@ seaborn>=0.13.0
 skarstrom==0.26.1
 CoolProp>=6.6.0
 pytest>=8.0.0
+ase>=3.23
+orjson>=3.9
+lightning>=2.2
+
+pyzeo==0.2.0

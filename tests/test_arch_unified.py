@@ -1,14 +1,11 @@
 """Check local equivariance, readout invariance and sample isolation on permitted graphs."""
 
-import json
-import pickle
 
 import numpy as np
 import torch
 
 from arch_net import R, pure
 from arch_unified import Unified
-from arch_unified_cache import CACHE, ROOT, sha
 from arch_unified_data import Flat
 
 
@@ -28,17 +25,11 @@ def test_thermo_derivatives():
     print("passed thermodynamic derivatives and finite capacities")
 
 
-def test_graph():
+def test_graph(graphs_cpu):
+    from arch_unified_cache import compress
     torch.set_num_threads(1)
     torch.manual_seed(1)
-    info = json.loads((ROOT / "full.json").read_bytes())["shards"]
-    records = []
-    for f in info:
-        buf = (CACHE / f["file"]).read_bytes()
-        assert sha(buf) == f["sha256"]
-        records.extend(list(pickle.loads(buf).values())[:3])
-        if len(records) >= 3:
-            break
+    records = [compress(record) for record in graphs_cpu]
     g = Flat(records, "cpu")
     idx = np.arange(3)
     graph = g.batch(idx)

@@ -62,7 +62,7 @@ def main():
             "prediction_sha256": digest(H / "predictions.sha256"),
             "freeze_sha256": digest(PRE),
             "sources_sha256": digest(H / "preopen_source.sha256"),
-            "authorization": "cards2-tell:cb2f14f5-2fd0-4a0b-a17a-d92b99bdfdc6",
+            "authorization": "published-blind_open",
         },
     )
     print("OPEN", now())

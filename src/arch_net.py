@@ -6,7 +6,12 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from q3metrics import C3, CH, GASES
+# Loading a frozen network needs no training directories or data loaders.
+import json
+from pathlib import Path
+
+C3, CH = "c3h6c3h8coremof", "ch4n2"
+GASES = json.loads((Path(__file__).resolve().parents[1] / "configs/q3.json").read_text())["pressure_bar"]
 
 PURE = ("full", "independent")
 MODES = ("full", "no_dir", "no_graph", "direct", "no_heat")
@@ -159,3 +164,11 @@ class PoreCavNet(nn.Module):
                 return loss[:, :14].mean()
             return loss[:, :14].mean() + 0.32 * (loss[:, 14:] * ok[:, 14:]).mean()
         return (loss * ok).mean()
+
+
+def henry_rows(ids, folds, values):
+    """q3metrics.targets uses benchmark fields 6, 4, 5 in order S_inf, K8, K6."""
+    return [
+        dict(sample_id=sample, fold=fold, selectivity=row[0], k_c3h8=row[1], k_c3h6=row[2])
+        for sample, fold, row in zip(ids, folds, values, strict=True)
+    ]

@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from arch_net import henry_rows
+
 from arch_core_compare import REPS, RNG, check_values, compare, physical, references
 from arch_data import OUT, membership
 from arch_eval import KEYS, SEEDS, TASKS, ensemble, score
@@ -76,16 +78,7 @@ def main():
         assert np.isfinite(avg).all() and (avg > 0).all()
         if task == C3:
             np.testing.assert_allclose(avg[:, 0], avg[:, 1] / avg[:, 2], rtol=1e-12, atol=0)
-            tables["henry"] = [
-                {
-                    "sample_id": c,
-                    "fold": fold[i],
-                    "selectivity": avg[i, 0],
-                    "k_c3h6": avg[i, 1],
-                    "k_c3h8": avg[i, 2],
-                }
-                for i, c in enumerate(ids)
-            ]
+            tables["henry"] = henry_rows(ids, fold, avg)
         else:
             assert (np.diff(avg.reshape(len(ids), 2, 3), axis=2) >= 0).all()
         names = columns(task)
