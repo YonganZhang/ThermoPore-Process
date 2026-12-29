@@ -65,12 +65,10 @@ def main():
         sub = pf[(pf['id'] == mid) & (pf['valid'] == True) & (pf['hit'] == True)].sort_values('cost30')
         return float(sub['work'].iloc[0])
 
-    # Dominance region below 13X min-cost work & cost30
+    # Subtle dominance region below 13X min-cost work & cost30 (no auxiliary dotted lines)
     w_13x_cost = get_cost_work('13X')
     ax_a.add_patch(plt.Rectangle((110, 12.0), w_13x_cost - 110.0, ref_13x['cost30'] - 12.0,
                                  facecolor='#E8F3EC', edgecolor='none', alpha=0.52, zorder=0))
-    ax_a.axvline(w_13x_cost, color=C_SLATE, ls=':', lw=0.75, zorder=1)
-    ax_a.axhline(ref_13x['cost30'], color=C_SLATE, ls=':', lw=0.75, zorder=1)
 
     mats = [
         ('hMOF-5032952', get_cost_work('hMOF-5032952'), get_sav('hMOF-5032952', 'cost10'),
@@ -82,9 +80,6 @@ def main():
         ('Zeolite 13X', w_13x_cost, ref_13x['cost10'], ref_13x['cost30'], ref_13x['cost50'], C_SLATE, (6, 8), 'left', 'top', False),
         ('CALF-20', get_cost_work('CALF-20'), ref_calf['cost10'], ref_calf['cost30'], ref_calf['cost50'], C_INK, (5, 11), 'left', 'top', False),
     ]
-
-    # Connect 30 USD/kg cost30 frontier across the 3 MOF winners
-    ax_a.plot([m[1] for m in mats[:3]], [m[3] for m in mats[:3]], color=C_CRIMSON, lw=1.15, ls='--', alpha=0.75, zorder=3)
 
     for idx_m, (nm, wk, c10, c30, c50, ch, offs, ha_v, anchor_pos, use_arr) in enumerate(mats):
         # Vertical 10-to-50 USD/kg cost-range capsule
@@ -120,10 +115,8 @@ def main():
     # -----------------------------------------------------------------------
     ax_b = fig.add_subplot(gs[0, 1])
 
-    ax_b.add_patch(plt.Rectangle((90, 90), 8, 13, facecolor='#E8F3EC', edgecolor=C_SAGE,
-                                 lw=0.85, ls='--', alpha=0.75, zorder=1))
-    ax_b.axvline(90, color=C_SAGE, ls='--', lw=0.75, zorder=2)
-    ax_b.axhline(90, color=C_SAGE, ls='--', lw=0.75, zorder=2)
+    ax_b.add_patch(plt.Rectangle((90, 90), 8, 13, facecolor='#E8F3EC', edgecolor='none',
+                                 alpha=0.72, zorder=1))
 
     # Combine all 106 valid CBM optimization runs (cycles + gas_screen)
     cb_cyc = cyc[(cyc['task'] == 'cbm') & (cyc['valid'] == True)][['id', 'purity', 'recovery', 'work']].copy()
@@ -184,9 +177,7 @@ def main():
     norm_no_tsd = c3m[~c3m.index.isin(rev.index) & c3m['TSD_C'].isna()]
     norm_tsd = c3m[~c3m.index.isin(rev.index) & c3m['TSD_C'].notna()]
 
-    ax_c.axhspan(0.2, 1.0, color='#F8ECEC', alpha=0.5, zorder=1)
-    ax_c.axhline(1.0, color='#000000', ls='--', lw=0.75, zorder=2)
-    ax_c.plot([0.5, 4.0], [0.5, 4.0], color='#94A3B8', ls=':', lw=0.7, zorder=2)
+    ax_c.axhspan(0.2, 1.0, color='#F8ECEC', alpha=0.55, zorder=1)
 
     ax_c.scatter(norm_no_tsd['S_inf'], norm_no_tsd['S_1bar'], s=8, color=C_GREY, alpha=0.5, edgecolors='none', zorder=3)
     cmap = fs.default_colormap(diverging=False)

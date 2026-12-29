@@ -72,8 +72,6 @@ def main():
         ('ThermoPore', 0.584, float(r2_sub['unified_seed1'].mean()), C_UNIF, 'D', (8, 0)),
         ('Phys', 0.086, float(r2_sub['phys_seed1'].mean()), C_INK, '^', (0, -11)),
     ]
-    ax_d.plot([0.086, 0.584], [float(r2_sub['phys_seed1'].mean()), float(r2_sub['unified_seed1'].mean())],
-              color=C_UNIF, lw=0.85, ls='--', alpha=0.7, zorder=2)
     for nm, pm, rv, ch, mk, (dx, dy) in pts:
         ax_d.scatter([pm], [rv], s=36 if nm != 'ThermoPore' else 48, marker=mk,
                      facecolor=ch, edgecolor='#000000', lw=0.6, zorder=4)
