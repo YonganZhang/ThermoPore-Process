@@ -7,3 +7,8 @@ outputs/
 data/
 
 reproduced/
+
+!docs/data/
+!docs/data/*
+
+ThermoPore-Process-*-weights.tar.gz

@@ -1,0 +1,12 @@
+{
+  "cif_sha256": "478bff588e0a97fa9b6a0de84df09116345ca833637e562df29b91a3a4be0fad",
+  "source": "Zeo++ estimate",
+  "pld": 5.3696,
+  "lcd": 6.81264,
+  "void_fraction": 0.69239,
+  "surface_area_m2g": 1465.43,
+  "surface_area_m2cm3": 1795.68,
+  "zeo_density": 1.22536,
+  "geometry_jitter_A": 1e-05,
+  "validation_jitter_A": 2e-05
+}

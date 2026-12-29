@@ -11,3 +11,5 @@ This repository distributes modeling source code, process-simulation interfaces,
 The development example hMOF-3001056 and its structural descriptors come from MOFdb (hMOF collection, reference 1). Upstream terms apply to the example data.
 
 YIWNIB_clean is a CoRE development CIF from the public benchmark (references 2 and 3). The accompanying JSON contains archived seed-1 model outputs. The compact numerical slices in data_summary/replay inherit applicable upstream terms. The code license does not grant additional rights to the source data.
+
+The sandbox fixture hMOF-5032952 and its five geometry fields are from MOFdb record 92768 (version dc8a0295db, reference 1). The YIWNIB_clean geometry sidecar is a local Zeo++ estimate.

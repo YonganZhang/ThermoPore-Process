@@ -1,0 +1,320 @@
+1
+00:00:00,350 --> 00:00:02,124
+Industrial gas separations—
+
+2
+00:00:02,124 --> 00:00:03,945
+from coal flue-gas carbon capture
+
+3
+00:00:03,945 --> 00:00:06,183
+to methane upgrading and hydrogen storage—
+
+4
+00:00:06,183 --> 00:00:08,077
+consume massive energy every day.
+
+5
+00:00:08,664 --> 00:00:10,116
+Yet metal-organic frameworks
+
+6
+00:00:10,116 --> 00:00:12,176
+that top laboratory capacity charts
+
+7
+00:00:12,176 --> 00:00:15,688
+routinely fail inside real non-isothermal fixed beds,
+
+8
+00:00:15,688 --> 00:00:17,926
+where exothermic heating and vacuum retention
+
+9
+00:00:17,926 --> 00:00:19,463
+flip rankings upside down.
+
+10
+00:00:20,467 --> 00:00:23,157
+To bridge crystal chemistry and process physics,
+
+11
+00:00:23,157 --> 00:00:26,563
+we built ThermoPore around two decoupled microscopic branches.
+
+12
+00:00:27,149 --> 00:00:30,209
+An equivariant atomic graph resolves polar coordination
+
+13
+00:00:30,209 --> 00:00:31,839
+for carbon dioxide,
+
+14
+00:00:31,839 --> 00:00:34,030
+while periodic multi-probe dispersion fields
+
+15
+00:00:34,030 --> 00:00:37,197
+capture steric sieving for hydrocarbons and hydrogen—
+
+16
+00:00:37,197 --> 00:00:39,900
+using under one percent of SpbNet parameters.
+
+17
+00:00:40,833 --> 00:00:42,702
+Conventional point-by-point regression
+
+18
+00:00:42,702 --> 00:00:44,452
+breaks thermodynamic laws,
+
+19
+00:00:44,452 --> 00:00:47,512
+producing non-monotonic downturns on nearly thirty percent
+
+20
+00:00:47,512 --> 00:00:48,666
+of held-out frameworks
+
+21
+00:00:48,666 --> 00:00:51,036
+and breaking Henry selectivity identities.
+
+22
+00:00:51,619 --> 00:00:53,929
+ThermoPore replaces black-box regression
+
+23
+00:00:53,929 --> 00:00:55,798
+with analytical six-site Langmuir
+
+24
+00:00:55,798 --> 00:00:57,857
+and Clausius-Clapeyron equations,
+
+25
+00:00:57,857 --> 00:01:00,738
+locking zero-pressure limits, monotonic uptake,
+
+26
+00:01:00,738 --> 00:01:03,727
+and positive adsorption heats with zero curve anomalies.
+
+27
+00:01:04,667 --> 00:01:07,762
+Across five-fold experimental MOF benchmarks,
+
+28
+00:01:07,762 --> 00:01:10,727
+ThermoPore slashes olefin-paraffin selectivity error
+
+29
+00:01:10,727 --> 00:01:12,191
+by eighty-three percent
+
+30
+00:01:12,191 --> 00:01:14,215
+and methane error by sixty-one percent
+
+31
+00:01:14,215 --> 00:01:15,537
+relative to SpbNet.
+
+32
+00:01:16,125 --> 00:01:18,649
+In strict crystal-family-isolated blind tests
+
+33
+00:01:18,649 --> 00:01:20,577
+and transfer across over twenty thousand
+
+34
+00:01:20,577 --> 00:01:23,244
+COFs, PPNs, and zeolites,
+
+35
+00:01:23,244 --> 00:01:25,042
+it cuts blind gas-uptake errors
+
+36
+00:01:25,042 --> 00:01:26,661
+thirty-five to seventy percent
+
+37
+00:01:26,661 --> 00:01:28,376
+with zero inadmissible curves.
+
+38
+00:01:29,333 --> 00:01:31,916
+Coupling isotherms into a calibrated four-step
+
+39
+00:01:31,916 --> 00:01:33,512
+non-isothermal fixed bed
+
+40
+00:01:33,512 --> 00:01:35,881
+exposes negative rank reversals,
+
+41
+00:01:35,881 --> 00:01:38,572
+flipping half to over four-fifths of candidate pairs.
+
+42
+00:01:39,159 --> 00:01:40,980
+Fixed-isotherm enthalpy scans
+
+43
+00:01:40,980 --> 00:01:42,421
+prove thermal-swing cliffs are
+
+44
+00:01:42,421 --> 00:01:44,147
+strongly crystal-specific—
+
+45
+00:01:44,147 --> 00:01:45,659
+spanning twenty-seven to thirty-eight
+
+46
+00:01:45,659 --> 00:01:47,052
+kilojoules per mole—
+
+47
+00:01:47,052 --> 00:01:49,922
+refuting single universal heat-of-adsorption cutoffs.
+
+48
+00:01:50,867 --> 00:01:52,724
+In dry coal flue-gas capture,
+
+49
+00:01:52,724 --> 00:01:57,057
+process-informed hMOF-5032952
+
+50
+00:01:57,057 --> 00:01:58,962
+cuts electricity seven to ten percent
+
+51
+00:01:58,962 --> 00:02:01,829
+below zeolite 13X and CALF-20,
+
+52
+00:02:01,829 --> 00:02:03,400
+beating commercial 13X
+
+53
+00:02:03,400 --> 00:02:04,805
+whenever synthesis stays under
+
+54
+00:02:04,805 --> 00:02:07,330
+seventeen to twenty-six dollars per kilogram.
+
+55
+00:02:07,917 --> 00:02:09,429
+Across coalbed methane,
+
+56
+00:02:09,429 --> 00:02:12,191
+cracked-gas olefins, and cryogenic hydrogen,
+
+57
+00:02:12,191 --> 00:02:15,096
+process-aware screening eliminates desorption retention
+
+58
+00:02:15,096 --> 00:02:16,750
+and selectivity-reversal traps
+
+59
+00:02:16,750 --> 00:02:19,394
+while lifting deliverable hydrogen over thirty percent.
+
+60
+00:02:20,333 --> 00:02:22,226
+End-to-end fixed-bed replays reveal
+
+61
+00:02:22,226 --> 00:02:23,523
+why physics matters:
+
+62
+00:02:23,523 --> 00:02:25,904
+fifty-six non-physical SpbNet curves
+
+63
+00:02:25,904 --> 00:02:28,464
+drive ninety-three percent of its work error,
+
+64
+00:02:28,464 --> 00:02:29,893
+and naive isotonic clipping
+
+65
+00:02:29,893 --> 00:02:31,405
+removes under eight percent.
+
+66
+00:02:31,983 --> 00:02:34,316
+Projecting through our smooth six-site equation
+
+67
+00:02:34,316 --> 00:02:35,983
+eliminates seventy-seven percent
+
+68
+00:02:35,983 --> 00:02:37,495
+of that blow-up instantly,
+
+69
+00:02:37,495 --> 00:02:38,971
+while end-to-end ThermoPore cuts
+
+70
+00:02:38,971 --> 00:02:40,983
+coal work error eighty-seven percent
+
+71
+00:02:40,983 --> 00:02:43,270
+and blind errors up to ninety-two percent.
+
+72
+00:02:44,250 --> 00:02:45,714
+Every split manifest,
+
+73
+00:02:45,714 --> 00:02:47,476
+thirty-seven frozen checkpoints,
+
+74
+00:02:47,476 --> 00:02:49,548
+standalone crystal inference script,
+
+75
+00:02:49,548 --> 00:02:52,238
+and over fifteen hundred automated verification checks
+
+76
+00:02:52,238 --> 00:02:54,989
+are openly archived under an MIT license.
+
+77
+00:02:55,564 --> 00:02:58,028
+ThermoPore shifts porous adsorbent discovery
+
+78
+00:02:58,028 --> 00:02:59,612
+from static laboratory scoring
+
+79
+00:02:59,612 --> 00:03:01,528
+to thermodynamically consistent,
+
+80
+00:03:01,528 --> 00:03:03,565
+process-informed energy efficiency.
+

@@ -1,61 +1,146 @@
-# ThermoPore-Process
+<img src="assets/banner_hero.svg" width="100%" alt="ThermoPore — Thermodynamically Consistent Porous-Material Foundation Model">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
-[![Target Journal](https://img.shields.io/badge/Target-Fuel%20(Elsevier)-2E7D32.svg)](https://www.sciencedirect.com/journal/fuel)
+<p align="center"><a href="#abstract"><img src="assets/badge0.svg" alt="Paper Study"></a> <a href="https://yonganzhang.github.io/ThermoPore-Process/"><img src="assets/badge1.svg" alt="Interactive Portal"></a> <a href="#video"><img src="assets/badge2.svg" alt="Video Overview"></a><br>
+<a href="https://github.com/YonganZhang/ThermoPore-Process/releases"><img src="assets/badge3.svg" alt="v1.1 Weights 37 ckpts"></a> <a href="LICENSE"><img src="assets/badge4.svg" alt="License MIT"></a> <a href="https://www.python.org/"><img src="assets/badge5.svg" alt="Python 3.12"></a></p>
 
-Official open-science code, benchmark summaries, and non-isothermal fixed-bed process interfaces for:
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-> **Thermodynamically consistent porous-material foundation model resolves the material–process disconnect in energy gas separations**
+<a id="navigation"></a>
 
-<p align="center">
-  <img src="figures/Fig1_Architecture.png" width="92%" alt="ThermoPore-Process Architecture" />
-</p>
+## <img src="assets/icon0.svg" width="23" alt=""> Quick Navigation
 
-## Highlights
+[Quick Start](#start) · [Results & Interactive Proof](#proof) · [Popular-Science Q&A & Animated Flowcharts](#questions) · [FAQ & Troubleshooting](#faq) · [Repository Structure & Resources](#resources) · [Citation & License](#citation)
 
-- **High-Accuracy, Thermodynamically Consistent Predictions**: Integrates an E(3)-equivariant periodic atomic chemistry branch with deterministic periodic multi-probe Lennard-Jones potential sampling and analytical six-site thermodynamic equations, eliminating physically inadmissible curves (0% violations) and reducing blind adsorption errors by 35%–70% across unseen crystal families (up to 83% in cross-database validation).
-- **Material–Process Disconnect Mechanism**: Links hundred-thousand-crystal equilibrium screening with benchmark-calibrated 1D non-isothermal four-step light-product pressurization (LPP) cyclic fixed-bed simulations, uncovering systematic negative-correlation rank reversals and crystal-specific adsorption-heat thermal-swing cliffs.
-- **Industrial Energy-Gas Process Optimization**: Identifies process-optimal adsorbents outperforming commercial zeolite 13X and CALF-20 in coal flue-gas carbon capture (7%–10% lower electricity and 11%–30% lower parametric capture cost), while preventing mis-selection across coalbed methane upgrading, cracked-gas propylene–propane refining, and 77 K cryogenic hydrogen storage.
-- **Cross-Family Generalization**: Extends zero-violation analytical predictions across 20,899 non-MOF structures (COFs, PPNs, and zeolites).
+<a id="video"></a>
 
-## Repository Structure
+## <img src="assets/icon1.svg" width="23" alt=""> Video Overview
 
-```text
-ThermoPore-Process/
-├── src/                  # Dual-branch physics model, CUDA multi-probe kernel, fixed-bed PDE & TEA modules
-├── tests/                # Automated physical-law, split-isolation, and process-balance unit tests
-├── splits/               # ID, family, raw CIF hash and fold manifests, including the 277 held-out IDs
-├── data_summary/         # Curated verified benchmark, blind-evaluation, disconnect & process summary tables
-├── figures/              # Publication figures (Fig. 1–6, Fig. S1–S4) and plotting scripts
-├── REPRODUCE.md          # Step-by-step environment & reproduction instructions
-├── DATA_LICENSES.md      # Upstream dataset citations and license attributions
-├── requirements.txt      # Required scientific computing dependencies
-├── SHA256SUMS.txt        # Integrity manifest for bundled benchmark summaries and figures
-└── LICENSE               # MIT License
+<a href="docs/assets/thermopore_overview.mp4"><img src="docs/assets/thermopore_overview_poster.png" width="100%" alt="ThermoPore overview preview — hMOF-5032952"></a>
+
+<a id="abstract"></a>
+
+## <img src="assets/icon2.svg" width="23" alt=""> Abstract
+
+A crystal that takes up more gas can require more energy to regenerate. ThermoPore converts crystal structures into pressure-dependent adsorption curves and heats, then tests candidate materials in cyclic beds. Use this repository to trace a ranking reversal, compare sorbent prices or inspect a prediction one pressure at a time.
+
+<a id="overview"></a>
+
+## <img src="assets/icon3.svg" width="23" alt=""> Quick Overview
+
+- **Structure** · Combine periodic atomic coordination with gas–framework interaction probes.
+- **Equilibrium** · Six positive sites give nondecreasing pure-gas isotherms and derivative-based adsorption heats.
+- **Process** · Compare purity, recovery and specific work under the same cycle. The process model uses a separate competitive two-site fit.
+
+<a id="start"></a>
+
+## <img src="assets/icon4.svg" width="23" alt=""> Quick Start
+
+**1. Clone the repository** with Python 3.12 available.
+
+```bash
+git clone https://github.com/YonganZhang/ThermoPore-Process.git
+cd ThermoPore-Process
 ```
 
-## Quick Verification
+**2. Replay three temperatures** with the standard library in under two seconds on the test machine. This reads saved CPU predictions.
 
-After installing dependencies, check the published results offline from the repository root.
+```bash
+python sandbox/demo.py
+```
+
+**3. Run a fresh CPU forward pass** with the included pure-gas checkpoint.
+
+```bash
+python -m pip install -r requirements.txt
+python src/predict_cif.py examples/hMOF-3001056.cif --weights examples/unified_97862.pt --geometry examples/hMOF-3001056.geometry.json
+```
+
+The following 15 lines report temperature (K), working capacity from 2.5 to 0.1 bar (mol/kg) and heat at 0.1 bar (kJ/mol).
+
+```python
+import json
+from pathlib import Path
+data = json.loads(Path("docs/data/portal_data.json").read_text())
+crystal = "hMOF-3001056"
+runs = [r for r in data["curves"] if r["crystal_id"] == crystal]
+for run in runs:
+    pressure = run["pressure_bar"]
+    uptake = run["q_co2"]
+    assert pressure[0] == uptake[0] == 0
+    assert all(x < y for x, y in zip(uptake, uptake[1:]))
+    high = pressure.index(2.5)
+    low = pressure.index(0.1)
+    delivery = uptake[high] - uptake[low]
+    heat = run["qst_co2"][low]
+    print(run["T_K"], round(delivery, 4), round(heat, 2))
+```
+
+<a id="questions"></a>
+
+## <img src="assets/icon5.svg" width="23" alt=""> Popular-Science Q&A & Animated Flowcharts
+
+**How does a pore become a process prediction?** The atom and probe branches supply the six-site model. The bed cycles through adsorption, blowdown, evacuation and repressurization.
+
+![Crystal to bed](assets/arch_flow.svg)
+
+**Why can the ranking flip?** At 2.5 bar hMOF-5032952 ranks fourth in uptake but first in feasible work. hMOF-5032614 moves from third to sixth. The right side compares independent alternatives on 198 paired records. Iso and 6Site are separate corrections of the same raw baseline.
+
+![Rank reversal and work errors](assets/disconnect_flow.svg)
+
+<a id="proof"></a>
+
+## <img src="assets/icon6.svg" width="23" alt=""> Results & Interactive Proof
+
+[Open the interactive workbench](https://yonganzhang.github.io/ThermoPore-Process/#bench) · [JSON](docs/data/portal_data.json) · [curl](sandbox/curl_verification_receipt.json)
+
+| Benchmark | Result | Scope |
+|---|---:|---|
+| Blind uptake error vs SpbNet | −35% to −70% | 29 labeled blind crystals; 277 / 277 zero-anomaly compliance |
+| Coal VSA work MAE reduction | −86.8% (54.3 vs 409.4 kWh/t) | 198 paired non-isothermal cycles; −77.1% via six-site repair |
+| Crystal-specific heat cliffs | 27 vs 38 kJ/mol | Fixed-isotherm 80-cell recovery thresholds (5032952 vs 5032614) |
+| Dry coal-capture electricity | 114.1 kWh/t (−7.2% to −9.7%) | hMOF-5032952 vs Zeolite 13X / CALF-20; break-even 17–26 USD/kg vs 13X |
+
+<details><summary>Coal VSA work MAE breakdown (kWh/t CO₂)</summary>
+
+| Method | 198 paired | 197 strict valid | 142 monotonic clean |
+|---|---:|---:|---:|
+| SpbNet | 409.44 | 411.35 | 38.18 |
+| SpbNet-Iso | 378.03 | 379.78 | 38.18 |
+| SpbNet-6Site | 93.68 | 93.97 | 32.82 |
+| TP-4.9k | 87.89 | 88.15 | 34.24 |
+| TP-98k | 54.25 | 54.34 | 24.13 |
+
+197 strict valid excludes one six-site replay slightly above 100% purity across all methods; 142 monotonic clean restricts evaluation to strictly monotonic raw SpbNet isotherms. Additional CBM PVSA (IXURID 4/4 and XILLEL 2/4 across four heat pairs) and 77 K H₂ transfer metrics are archived in `data_summary/`.
+
+</details>
+
+<a id="faq"></a>
+
+## <img src="assets/icon7.svg" width="23" alt=""> FAQ & Troubleshooting
+
+**Why does the portal say precomputed?** Static hosting serves nine recorded responses. To run live, put the verified v1.1 archive in the repository root, run the command below and open http://127.0.0.1:8765/ locally.
+
+```bash
+python sandbox/server.py --weights ThermoPore-Process-v1.1-weights.tar.gz
+```
+
+**Do higher temperatures have measured labels?** The 308 and 318 K curves extrapolate from 298 K. Use the bundled geometry sidecar for exact CIF matching. A changed file needs a fresh geometry calculation.
+
+<a id="resources"></a>
+
+## <img src="assets/icon8.svg" width="23" alt=""> Repository Structure & Resources
+
+[Source](src/) · [Sandbox](sandbox/) · [Portal](docs/) · [Splits](splits/) · [Data](data_summary/) · [Tests](tests/) · [Figures](figures/) · [Reproduction guide](REPRODUCE.md) · [Checksums](SHA256SUMS.txt)
 
 ```bash
 python src/verify_paper_tables.py
-sha256sum --strict -c SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt
 ```
 
-The first command checks Table 1, Tables S1a, S2a, S2b and S3, and the numerical summaries for Figures 2–6. It uses only data_summary and splits. No checkpoints or GPU are required. See [REPRODUCE.md](REPRODUCE.md) for environment setup, unit testing, and upstream dataset placement.
+<a id="citation"></a>
 
-## Run a CIF on CPU
+## <img src="assets/icon9.svg" width="23" alt=""> Citation & License
 
-The example includes a development crystal and a copy of the frozen 97,862-structure checkpoint. Run from the repository root after installing the dependencies.
+Yongan Zhang, An Gong, Youzhuang Sun, Wei Lin. *Thermodynamically consistent porous-material foundation model resolves the material–process disconnect in energy gas separations*.
 
-```bash
-python src/predict_cif.py examples/hMOF-3001056.cif --weights examples/unified_97862.pt --geometry examples/hMOF-3001056.geometry.json
-python src/predict_cif.py examples/YIWNIB_clean.cif --task all --weights ThermoPore-Process-v1.1-weights.tar.gz --pressure 0 0.1 1 10
-python src/predict_cif.py sample.cif --weights ThermoPore-Process-v1.1-weights.tar.gz --pressure 0 0.1 1 2.5 --format csv --output predictions.csv
-```
-
-JSON includes the six site parameters for each pure gas, CO2 and N2. CIF-only mode estimates five geometry descriptors with Zeo++. Use matching MOFdb descriptors to reproduce an existing input. Read [the reproduction guide](REPRODUCE.md) for numerical limits, weight checksums and the development process tables.
-
-The v1.1 bundle supports --task co2n2 (default), ch4n2, c3, h2, xekr or all. The 77 K H2 branch reports volumetric uptake, delivery and retention. The 273 K Xe/Kr branch uses a 20/80 feed. The other branches default to 298 K. Ensemble dispersion is descriptive. Run python src/verify_paper_tables.py for additional checks on fixed-bed repairs, pricing, heat sensitivity and cryogenic storage.
+Code uses the [MIT license](LICENSE). See [data attribution](DATA_LICENSES.md) for upstream terms.
