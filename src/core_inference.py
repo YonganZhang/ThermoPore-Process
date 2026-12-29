@@ -59,7 +59,7 @@ def known_folds(digest):
 
 
 @torch.inference_mode()
-def transfer(atoms, digest, path, pressures, task, fold="auto"):
+def transfer(atoms, digest, path, pressures, task, fold="auto", seeds=(1,)):
     tasks = {"all": [CH, C3], "ch4n2": [CH], "c3": [C3]}[task]
     known = known_folds(digest)
     chosen = {}
@@ -71,7 +71,10 @@ def transfer(atoms, digest, path, pressures, task, fold="auto"):
         else:
             chosen[key] = list(range(5)) if fold == "auto" else [int(fold)]
     encoder = "unified_97862/best.pt"
-    names = [encoder] + [f"core/{k}/{f}/best.pt" for k in tasks for f in chosen[k]]
+    def filename(k, fold_id, seed):
+        prefix = "core" if seed == 1 else f"core_extra/{seed}"
+        return f"{prefix}/{k}/{fold_id}/best.pt"
+    names = [encoder] + [filename(k,f,seed) for k in tasks for f in chosen[k] for seed in seeds]
     weights, hashes = checkpoints(path, names)
     ck = weights[encoder]
     if (ck["size"], ck["seed"]) != (97862, 1):
@@ -94,22 +97,27 @@ def transfer(atoms, digest, path, pressures, task, fold="auto"):
         xx = torch.cat(parts + [latent], dim=1)
         preds = []
         for f in chosen[key]:
-            ck = weights[f"core/{key}/{f}/best.pt"]
-            if (ck["task"], ck["mode"], ck["seed"]) != (key, "full", 1):
-                raise ValueError("Wrong transfer checkpoint")
-            model = PoreCavNet(key, "full", xx.shape[1]).eval()
-            model.load_state_dict(ck["state"], strict=True)
-            _, (a, b) = model(xx, n, e, prior, details=True)
-            if key == CH:
-                value = binary(a.double(), b.double(), p, model.feed.double())[0]
-            else:
-                value = (a.double()[:, None] * b.double()).sum(-1)[0] * 1.e-5
-            if not torch.isfinite(value).all() or (value < 0).any():
-                raise ValueError("Non-finite or negative prediction")
+            members = []
+            for seed in seeds:
+                ck = weights[filename(key,f,seed)]
+                if (ck["task"], ck["mode"], ck["seed"]) != (key, "full", seed):
+                    raise ValueError("Wrong transfer checkpoint")
+                model = PoreCavNet(key, "full", xx.shape[1]).eval()
+                model.load_state_dict(ck["state"], strict=True)
+                _, (a, b) = model(xx, n, e, prior, details=True)
+                if key == CH:
+                    value = binary(a.double(), b.double(), p, model.feed.double())[0]
+                else:
+                    value = (a.double()[:, None] * b.double()).sum(-1)[0] * 1.e-5
+                if not torch.isfinite(value).all() or (value < 0).any():
+                    raise ValueError("Non-finite or negative prediction")
+                members.append(value)
+            stack = torch.stack(members)
+            value = stack.mean(0) if key == CH else stack.log().mean(0).exp()
             preds.append(value)
         values = torch.stack(preds)
         avg = values.mean(dim=0)
-        meta = dict(folds=chosen[key], selection="exact_bytes_oof" if key in known else
+        meta = dict(seeds=list(seeds), folds=chosen[key], selection="exact_bytes_oof" if key in known else
                     ("fold_average" if fold == "auto" else "explicit_fold"))
         if key == CH:
             out["ch4n2"] = dict(**meta, mole_fraction={"CH4": .5, "N2": .5},

@@ -1,0 +1,36 @@
+{
+  "97862": {
+    "encoder_sha256": "57fec827a6759bed7641ba84f92ee758b440858c3f1d38d1705870f841ecf4d6",
+    "split_sha256": "4b272e7ecd29fab7f0b960d8a9531d1bea4e1e995b41d6a1081b3335ebb91e42",
+    "family_counts": [
+      9,
+      1,
+      12
+    ],
+    "n": [
+      97862,
+      200,
+      200
+    ],
+    "overlap": 0,
+    "peak_reserved": 7887388672,
+    "latent_sha256": "63a7e65310a8674b74d259f0f6c04f5063e71f107c7aea9dbc77664a65f7139f"
+  },
+  "4996": {
+    "encoder_sha256": "0222b651cd2f123fcceb3d8c4df2c4057085b7b11eb44a8f41b6cb71c605fac6",
+    "split_sha256": "8e4001fe84483621ac944a0dba7a1d9ba9249b24908af41a9614f509b0ce77f1",
+    "family_counts": [
+      3,
+      1,
+      12
+    ],
+    "n": [
+      4996,
+      200,
+      200
+    ],
+    "overlap": 0,
+    "peak_reserved": 5481955328,
+    "latent_sha256": "17decf5c8f92ac64ce70cfaea3ff463aee4300a408b96edeabbd5c84e29c9a1b"
+  }
+}

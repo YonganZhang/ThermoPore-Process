@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, draw_spbnet_box_panel
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / 'reproduced'
+OUT_DIR = Path(__file__).resolve().parents[1]
 
 C_GREY = '#C8D1D7'
 C_SPB = '#5882A6'
@@ -28,12 +28,12 @@ def main():
     font_name = setup_fuel_style()
     rng = np.random.default_rng(2026)
 
-    core_al = pd.read_csv(ROOT / 'data_summary/replay/core.csv.xz')
-    c12 = pd.read_csv(ROOT / 'data_summary/replay/core_12.csv.xz')
+    core_al = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/unified/core_review/aligned.csv')
+    c12 = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/unified/core_review/core_12.csv')
     c12_mae = c12[c12['metric'] == 'mae'].set_index('gas')
-    hmof_al = pd.read_csv(ROOT / 'data_summary/replay/hmof.csv.xz')
-    mix_z = np.load(ROOT / 'data_summary/replay/mix_joined.npz', allow_pickle=False)
-    mix_j = json.loads((ROOT / 'data_summary/replay/mixture_pressure.json').read_text())
+    hmof_al = pd.read_csv(ROOT / 'outputs/stage3_q3_arch/export_for_process_4b_unified/aligned.csv')
+    mix_z = np.load(ROOT / 'outputs/stage3_q3_arch/affinity_checked/mix_joined.npz', allow_pickle=True)
+    mix_j = json.loads((ROOT / 'outputs/stage3_q3_arch/mixture_pressure.json').read_text())
 
     # Match SpbNet Fig. 6 exact aspect ratio (~1.14) for <=5% AR QA pass
     fig = plt.figure(figsize=(7.6, 6.65), dpi=300)
@@ -111,8 +111,8 @@ def main():
     bot_specs = [
         # (row, col, gkey, ylabel, unit, df, model_cols, colors, xlabels, clip_pct)
         (0, 0, None, 'CO$_2$ uptake', 'mol kg$^{-1}$', hmof_al[hmof_al['task'].str.startswith('CO2_q_')],
-         ['spb_multi', 'phys_4996', 'geo_97862', 'unified_4996', 'unified_97862'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoProbe', 'Unif-4.9k', 'Unif-98k'], 96.5),
+         ['spb_multi', 'phys_4996', 'phys_97862', 'unified_4996', 'unified_97862'],
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'Unif-4.9k', 'Unif-98k'], 96.5),
         (0, 1, None, 'CO$_2$ heat', 'kJ mol$^{-1}$', hmof_al[hmof_al['task'].str.startswith('CO2_heat_')],
          ['spb_multi', 'phys_4996', 'phys_97862', 'unified_4996', 'unified_97862'],
          [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'Unif-4.9k', 'Unif-98k'], 97.5),

@@ -1,0 +1,62 @@
+{
+ "accounting": {
+  "cells": 80,
+  "cost": "Cost per captured t=(annualized capital+fixed annual+inventory annual equivalent)/A+work*electricity. Conditional carbon margin per t=carbon*(1-work*0.0008)-cost. Assumes 0.8 kg/kWh incremental electricity only, no credits for failed targets. No lifecycle claim.",
+  "finance": "S: r=.08, years=25. CRF=r/(1-(1+r)^-25). Annualized capital=FCI*(.4*1.08^3+.3*1.08^2+.3*1.08)*CRF. Fixed annual=.025 FCI maintenance+.02 FCI insurance+L+.30(L+.40*.025 FCI). L=5*60000 USD/yr assumed nominal US salary adapted from euro example. Inventory annual equivalent=M*price*CRF*sum(1.08^-k for k=0,5,10,15,20).",
+  "geometry": "600 MW x 0.8 t/MWh assumed gross emissions x recovery gives captured tph. A=8760 x 0.913 x tph. V=24 x tph/productivity. M=V x bed_kg/bed_m3. P=work_kWh/t x tph. Even number of columns 2ceil(V/200), equal volume. Power modules ceil(P/2500) equal load. Cycle time includes idle phases.",
+  "label": "parametric literature estimate",
+  "power_USD_kWh": [
+   0.04,
+   0.08,
+   0.12
+  ],
+  "scope": "2022 USD scenario, capture section only. No plant quote, detailed vacuum design, pressure-vessel rating, drying, cooling, pretreatment, CO2 recompression, transport, storage, tax model or scale-dependent heat transfer. Infeasible rows retained only as diagnostics. Feed fraction varied at fixed gross CO2 throughput. Original 13X and CALF-20 cycle/geometry differ.",
+  "sorbent_USD_kg": {
+   "13X": [
+    1,
+    2,
+    3,
+    5,
+    10,
+    30,
+    50
+   ],
+   "CALF-20": [
+    10,
+    20,
+    30
+   ],
+   "hMOF-5032952": [
+    1,
+    2,
+    3,
+    5,
+    10,
+    20,
+    30,
+    40,
+    50
+   ]
+  },
+  "sources": {
+   "2019": "https://doi.org/10.1021/acs.iecr.9b04173 (optimization context only, no cost coefficients attributed)",
+   "C3": "https://doi.org/10.1002/anie.202218590 (industrial separation duty only, 7-13.5 GJ/t, unmatched product quality and energy grade)",
+   "CH4": "https://doi.org/10.1021/acsami.3c13533 (composition scenario, dataset identity unverified)",
+   "S": "https://doi.org/10.1016/j.seppur.2020.117832 (Subraveti et al., Table 3 and section 3.3.2, finance, labor, replacement)",
+   "S_text": "https://sintef.brage.unit.no/sintef-xmlui/bitstream/11250/2763807/2/Subraveti2020tea_akseptert.pdf",
+   "T": "https://orbi.umons.ac.be/bitstream/20.500.12907/49166/1/Manuscript_Preprint.pdf#page=13 (Turton bare-module correlations)",
+   "index": "https://researchspace.ukzn.ac.za/server/api/core/bitstreams/a63272c2-1023-420c-99ab-5caebd0f9f23/content#page=99 (2001/2022 CEPCI)"
+  },
+  "turton": "T: log10 purchase(2001 USD) = k1+k2 log10 size+k3(log10 size)^2. Sum qty x purchase x FBM. Vessels m3 [3.4974,0.4485,0.1074], FBM=2.25+1.82 with FM=FP=1 assumed. Centrifugal compressor kW [2.2897,1.3604,-0.1027], FBM=2.7 as vacuum-cost proxy, using electrical kW as rated power. Out-of-range sizes flagged. FCI=1.18 (module factor) x sum x 726.5/397.",
+  "version": 1
+ },
+ "candidates": {
+  "13X": 3,
+  "CALF-20": 4,
+  "hMOF-5032952": 4
+ },
+ "formula": "Minimize cost over feasible archived 80-cell candidates per material separately at each pair of prices. Each cost is capital+fixed+work*electricity+price*inventory_per_dollar. Break-even = max over target cycles of (minimum comparator cost - target cost at zero price)/target inventory_per_dollar. Positive savings favor hMOF. No new cycle search.",
+ "label": "Parametric 2022 USD per captured tonne. User-specified price scenarios, not vendor quotes. No escalation or credits.",
+ "source_sha256": "277cae68a1f7fdd377c205831b63efc1e859d85f32d3a952f6b61b39962c08f3",
+ "winner": "hMOF-5032952"
+}

@@ -13,7 +13,7 @@ import verify_paper_tables as replay
 def test_paper(capsys):
     replay.main()
     log = capsys.readouterr().out
-    for group in "T1 S1a S2a S2b S3 Fig2 Fig3 Fig4 Fig5 Fig6".split():
+    for group in "T1 S1a S2a S2b S3 Fig2 Fig3 Fig4 Fig5 Fig6 Repair Prices Beds H2".split():
         assert f"PASS {group} (" in log
 
 

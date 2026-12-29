@@ -1,0 +1,22 @@
+{
+ "clean": 142,
+ "membership_sha256": "3a6f2e936e38fbb607c5e67ebb89a17c73d57e1d7865027a1c292da90b04d755",
+ "methods": [
+  "locked_raw n=198 and raw_anomaly n=56 include one diagnostic SpbNet-6Site purity 100.0000000071213% without clipping. Tight relative tolerance 1e-8 also gives 100.0000000032616%. Use strict_valid n=197 and raw_clean n=142 for valid-only claims. Solver fit budget flags are distinct from transport validity.",
+  "Raw 4B SpbNet seed 1 at 5 CO2 and 2 N2 points. PAVA after floor 1e-8. Alternative six positive sites per gas via unweighted endpoint least squares, continuous nonnegative LS column generation, natural log affinity bounded [-15,12], up to five active normalized site contributions split into six positive terms. SSE optimality bound from a dual directional derivative check. All-negative projection uses limiting positive 1e-8 high-pressure uptake. Site parameters are not identifiable from 5 or 2 points.",
+  "All repaired points enter the original shared-capacity two-site solver projection. Unchanged predicted heats at 0.1 bar CO2 and 0.9 bar N2. Same oracle and locked common and raw-clean sets. Positive gain means less error. Original SpbNet baseline in process.csv displays raw q, the original solver floored nonpositive inputs.",
+  "Remaining gap combines representation, supervision, heat errors and constrained learning. Only matched 4996 controls training size. Neither contrast isolates an encoder causal effect."
+ ],
+ "models": [
+  "oracle",
+  "spb_multi",
+  "SpbNet-Iso",
+  "SpbNet-6Site",
+  "unified_4996",
+  "unified_97862"
+ ],
+ "n": 198,
+ "nonconverged_dsl": 53,
+ "nonconverged_six": 0,
+ "source_sha256": "63019ee972addad3314d9274de07f387be6f5558c1fec046da71155457e9835d"
+}

@@ -52,10 +52,10 @@ The example includes a development crystal and a copy of the frozen 97,862-struc
 
 ```bash
 python src/predict_cif.py examples/hMOF-3001056.cif --weights examples/unified_97862.pt --geometry examples/hMOF-3001056.geometry.json
-python src/predict_cif.py examples/YIWNIB_clean.cif --task all --weights ThermoPore-Process-v1.0-weights.tar.gz --pressure 0 0.1 1 10
-python src/predict_cif.py sample.cif --weights ThermoPore-Process-v1.0-weights.tar.gz --pressure 0 0.1 1 2.5 --format csv --output predictions.csv
+python src/predict_cif.py examples/YIWNIB_clean.cif --task all --weights ThermoPore-Process-v1.1-weights.tar.gz --pressure 0 0.1 1 10
+python src/predict_cif.py sample.cif --weights ThermoPore-Process-v1.1-weights.tar.gz --pressure 0 0.1 1 2.5 --format csv --output predictions.csv
 ```
 
 JSON includes the six site parameters for each pure gas, CO2 and N2. CIF-only mode estimates five geometry descriptors with Zeo++. Use matching MOFdb descriptors to reproduce an existing input. Read [the reproduction guide](REPRODUCE.md) for numerical limits, weight checksums and the development process tables.
 
-The release archive enables --task ch4n2 for equimolar competitive uptake, --task c3 for propane/propylene Henry selectivity, and --task all for both plus pure CO2/N2. The default is --task co2n2. Transfer inference runs at 298 K. The reported fold dispersion does not quantify calibrated uncertainty.
+The v1.1 bundle supports --task co2n2 (default), ch4n2, c3, h2, xekr or all. The 77 K H2 branch reports volumetric uptake, delivery and retention. The 273 K Xe/Kr branch uses a 20/80 feed. The other branches default to 298 K. Ensemble dispersion is descriptive. Run python src/verify_paper_tables.py for additional checks on fixed-bed repairs, pricing, heat sensitivity and cryogenic storage.

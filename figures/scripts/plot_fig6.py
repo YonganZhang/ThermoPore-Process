@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fuel_plot_utils import setup_fuel_style, save_fuel_fig, draw_spbnet_box_panel
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / 'reproduced'
+OUT_DIR = Path(__file__).resolve().parents[1]
 
 C_LGBM = '#C8D1D7'
 C_SPB = '#5882A6'
@@ -28,13 +28,11 @@ def main():
     font_name = setup_fuel_style()
     rng = np.random.default_rng(2026)
 
-    cbm_res = pd.read_csv(ROOT / 'data_summary/downstream_cbm_unified/residuals.csv')
-    coal_97 = pd.read_csv(ROOT / 'data_summary/replay/unified_97862_process.csv.xz')
-    coal_49 = pd.read_csv(ROOT / 'data_summary/replay/unified_4996_process.csv.xz')
-    coal_97_m = pd.read_csv(ROOT / 'data_summary/downstream_coal_metrics.csv')
-    coal_49_m = pd.read_csv(ROOT / 'data_summary/replay/unified_4996_metrics.csv.xz')
-    blind_p = pd.read_csv(ROOT / 'data_summary/replay/scored_process.csv.xz')
-    blind_m = pd.read_csv(ROOT / 'data_summary/blind_process_metrics.csv')
+    cbm_res = pd.read_csv(ROOT / 'outputs/stage3_q3_process/downstream_cbm_unified/residuals.csv')
+    coal_rep = pd.read_csv(ROOT / 'outputs/stage3_q313/spbnet_repaired/process.csv')
+    coal_rep_m = pd.read_csv(ROOT / 'outputs/stage3_q313/spbnet_repaired/metrics.csv')
+    blind_p = pd.read_csv(ROOT / 'outputs/stage3_q3_process/blind_audit/process.csv')
+    blind_m = pd.read_csv(ROOT / 'outputs/stage3_q3_process/blind_audit/process_metrics.csv')
 
     fig = plt.figure(figsize=(7.2, 7.1), dpi=300)
     outer = gridspec.GridSpec(3, 1, figure=fig, height_ratios=[1.0, 1.05, 1.05], hspace=0.54)
@@ -64,17 +62,14 @@ def main():
             ax.text(-0.26, 1.12, 'a', transform=ax.transAxes, fontsize=10, fontweight='bold')
 
     # -----------------------------------------------------------------------
-    # Row 1 (b): 4B Coal End-to-End PDE Replay (n=198 full, predicted uptake + predicted Qst)
+    # Row 1 (b): 4B Coal End-to-End PDE Replay (n=198 locked, incl. SpbNet-Iso & SpbNet-6Site controls)
     # -----------------------------------------------------------------------
-    # Build paired per-crystal absolute errors against oracle on the locked n=198 common panel
-    mem97 = pd.read_csv(ROOT / 'data_summary/replay/unified_97862_membership.csv.xz')
-    mem49 = pd.read_csv(ROOT / 'data_summary/replay/unified_4996_membership.csv.xz')
-    locked_common = set(mem97[mem97['common'] == True]['id']) & set(mem49[mem49['common'] == True]['id'])
-    or97 = coal_97[(coal_97['model'] == 'oracle') & (coal_97['valid'] == True)].set_index('id')
-    spb_p = coal_97[(coal_97['model'] == 'spb_multi') & (coal_97['valid'] == True)].set_index('id')
-    u97_p = coal_97[(coal_97['model'] == 'unified_97862') & (coal_97['valid'] == True)].set_index('id')
-    u49_p = coal_49[(coal_49['model'] == 'unified_4996') & (coal_49['valid'] == True)].set_index('id')
-    common_ids = sorted(set(or97.index) & set(spb_p.index) & set(u97_p.index) & set(u49_p.index) & locked_common)
+    coal_mods = ['spb_multi', 'SpbNet-Iso', 'SpbNet-6Site', 'unified_4996', 'unified_97862']
+    coal_cols = [C_LGBM, C_SPB, C_GEO, C_U4996, C_UNIF]
+    coal_lbls = ['SpbNet', 'Spb-Iso', 'Spb-6Site', 'Unif-4.9k', 'Unif-98k']
+    or_p = coal_rep[coal_rep['model'] == 'oracle'].set_index('id')
+    mod_dfs = {m: coal_rep[coal_rep['model'] == m].set_index('id') for m in coal_mods}
+    common_ids = sorted(set(or_p.index).intersection(*(set(d.index) for d in mod_dfs.values())))
     assert len(common_ids) == 198, f'Expected 198 locked common IDs, got {len(common_ids)}'
 
     coal_kpis = [
@@ -83,19 +78,15 @@ def main():
         ('Coal work error', 'kWh t$^{-1}$', 'work', 92.0),
         ('Coal cost error', 'USD t$^{-1}$', 'usd_t_30', 92.0),
     ]
+    m198 = coal_rep_m[coal_rep_m['sample'] == 'locked_raw']
     for ci, (ylbl, unit, col_k, cpct) in enumerate(coal_kpis):
         ax = fig.add_subplot(gs_b[0, ci])
-        e_spb = np.abs(spb_p.loc[common_ids, col_k].values - or97.loc[common_ids, col_k].values)
-        e_u49 = np.abs(u49_p.loc[common_ids, col_k].values - or97.loc[common_ids, col_k].values)
-        e_u97 = np.abs(u97_p.loc[common_ids, col_k].values - or97.loc[common_ids, col_k].values)
-        # Official verified full-panel MAEs for top annotation
-        m_spb = float(coal_97_m[(coal_97_m['sample'] == 'common') & (coal_97_m['model'] == 'spb_multi') & (coal_97_m['metric'] == col_k)]['mae'].iloc[0])
-        m_u49 = float(coal_49_m[(coal_49_m['sample'] == 'common') & (coal_49_m['model'] == 'unified_4996') & (coal_49_m['metric'] == col_k)]['mae'].iloc[0])
-        m_u97 = float(coal_97_m[(coal_97_m['sample'] == 'common') & (coal_97_m['model'] == 'unified_97862') & (coal_97_m['metric'] == col_k)]['mae'].iloc[0])
+        errs = [np.abs(mod_dfs[m].loc[common_ids, col_k].values - or_p.loc[common_ids, col_k].values) for m in coal_mods]
+        maes = [float(m198[(m198['model'] == m) & (m198['metric'] == col_k)]['mae'].iloc[0]) for m in coal_mods]
         draw_spbnet_box_panel(
-            ax, [e_spb, e_u49, e_u97], [C_SPB, C_U4996, C_UNIF],
-            ylabel=ylbl, unit_str=unit, xlabels=['SpbNet', 'Unif-4.9k', 'Unif-98k'],
-            show_xticks=True, rng=rng, clip_pct=cpct, mae_override=[m_spb, m_u49, m_u97],
+            ax, errs, coal_cols,
+            ylabel=ylbl, unit_str=unit, xlabels=coal_lbls,
+            show_xticks=True, rng=rng, clip_pct=cpct, mae_override=maes,
         )
         if ci == 0:
             ax.text(-0.36, 1.12, 'b', transform=ax.transAxes, fontsize=10, fontweight='bold')

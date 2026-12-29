@@ -353,12 +353,139 @@ def figures():
         check("Fig4 heat "+mid,max(hits),boundary)
 
 
+def extensions():
+    """Recompute development results without the training or process environments."""
+    from scipy.stats import spearmanr
+
+    def near(label, actual, expected):
+        if not np.allclose(actual, expected, rtol=1e-8, atol=1e-9):
+            raise ValueError(f"{label} expected {expected}, got {actual}")
+        counts[label.split()[0]] += 1
+
+    def array(records, cols):
+        return np.array([[float(r[c]) for c in cols.split()] for r in records])
+
+    coal = rows("spbnet_repaired/process")
+    pairs = {(r["id"],r["model"]):r for r in coal}
+    ids = sorted(i for i,m in pairs if m=="oracle")
+    clean = [i for i in ids if pairs[i,"spb_multi"]["raw_clean"]=="True"]
+    bad = [(i,m) for (i,m),r in pairs.items() if r["valid"]!="True"]
+    check("Repair anomaly",bad,[("hMOF-5012163","SpbNet-6Site")])
+    check("Repair dimensions",(len(pairs),len(coal),len(ids),len(clean)),(1188,1188,198,142))
+    check("Repair grid",{r["cells"] for r in coal},{"40"})
+    diag = rows("spbnet_repaired/projection_diagnostics")
+    check("Repair fit flags",(len(diag),sum(r["dsl_converged"]=="False" for r in diag),
+          sum(r["six_converged"]=="True" for r in diag)),(396,53,198))
+    for model in ("SpbNet-Iso","SpbNet-6Site"):
+        corrected = [pairs[i,model] for i in ids]
+        near("Repair heats",array(corrected,"CO2_heat N2_heat"),
+             array([pairs[i,"spb_multi"] for i in ids],"CO2_heat N2_heat"))
+        for gas in ("CO2","N2"):
+            fields = " ".join(k for k in coal[0] if k.startswith(gas+"_q_"))
+            q = array(corrected,fields)
+            check("Repair monotone",bool(np.all(q>0) and np.all(np.diff(q,axis=1)>=-1e-12)),True)
+    groups = dict(locked_raw=ids,strict_valid=[i for i in ids if i!=bad[0][0]],
+                  raw_clean=clean,raw_anomaly=[i for i in ids if i not in clean])
+    metrics = rows("spbnet_repaired/metrics")
+    classification = rows("spbnet_repaired/classification")
+    check("Repair sizes",(len(metrics),len(classification)),(80,20))
+    for row in metrics:
+        group = groups[row["sample"]]
+        key = row["metric"]
+        err = np.array([float(pairs[i,row["model"]][key])-float(pairs[i,"oracle"][key]) for i in group])
+        near("Repair errors",[len(err),np.mean(abs(err)),np.median(abs(err)),err.mean(),np.sqrt(np.mean(err**2))],
+             array([row],"n mae medae bias rmse")[0])
+    for row in classification:
+        def hit(i,m):
+            return float(pairs[i,m]["purity"])>=95 and float(pairs[i,m]["recovery"])>=90
+        near("Repair classification",fmean(hit(i,row["model"])==hit(i,"oracle") for i in groups[row["sample"]]),
+             float(row["accuracy"]))
+    for group,expected in [("locked_raw","409.436 378.029 93.681 87.888 54.250"),
+                           ("strict_valid","411.351 379.785 93.966 88.154 54.343"),
+                           ("raw_clean","38.184 38.184 32.822 34.238 24.127")]:
+        work = {r["model"]:r["mae"] for r in metrics if r["sample"]==group and r["metric"]=="work"}
+        printed("Repair "+group,[work[m] for m in ("spb_multi","SpbNet-Iso","SpbNet-6Site","unified_4996","unified_97862")],expected)
+
+    costs = rows("tea_breakeven/material_specific_cost")
+    roots = rows("tea_breakeven/breakeven")
+    savings = rows("tea_breakeven/savings_matrix")
+    check("Prices dimensions",(len(costs),len(roots),len(savings)),(57,30,270))
+    winner = "hMOF-5032952"
+    index = {(r["id"],r["price_USD_kg"],r["electricity_USD_kWh"]):float(r["usd_t"]) for r in costs}
+    near("Prices total",array(costs,"usd_t").ravel(),array(costs,"capital fixed inventory power").sum(1))
+    near("Prices energy",array(costs,"power").ravel(),array(costs,"electricity_USD_kWh work_kWh_t").prod(1))
+    for r in roots+savings:
+        e = r["electricity_USD_kWh"]
+        ref = index[r["reference"],r["reference_USD_kg"],e]
+        near("Prices comparator",float(r["reference_USD_t"]),ref)
+        if "breakeven_USD_kg" in r:
+            slope = index[winner,"2",e]-index[winner,"1",e]
+            near("Prices crossing",1+(ref-index[winner,"1",e])/slope,float(r["breakeven_USD_kg"]))
+        else:
+            value = index[winner,r["winner_USD_kg"],e]
+            near("Prices savings",[value,ref-value,100*(1-value/ref)],array([r],"winner_USD_t saving_USD_t saving_pct")[0])
+    printed("Prices 13X",[r["breakeven_USD_kg"] for r in roots if r["reference"]=="13X"
+                           and r["reference_USD_kg"] in ("2","5")],"12.567 20.777 17.071 25.644 21.576 30.148")
+
+    ledger = rows("bed_engineering_ledger")
+    check("Beds points",len(ledger),9)
+    for r in ledger:
+        near("Beds cycle",array([r],"ads_s blow_s evac_s repress_s").sum(),float(r["cycle_s"]))
+        near("Beds density",float(r["rho_bed"]),float(r["rho_particle"])*(1-float(r["eps_bed"])))
+        if r["rho_crystal"]:
+            near("Beds packing",float(r["rho_bed"]),.39*float(r["rho_crystal"]))
+        if r["optimum"].startswith("PVSA"):
+            near("Beds pressure",array([r],"PH_bar PI_bar PL_bar"),[10,1.9,.1])
+    sweep = rows("cbm_heat_sensitivity/sensitivity")
+    check("Beds cases",len(sweep),12)
+    dual = Counter()
+    for r in sweep:
+        p,y = float(r["purity"]),float(r["recovery"])
+        ok = max(p,y)<=100 and max(array([r],"external internal mb")[0])<.01 and r["css"]=="True"
+        check("Beds physical",ok,r["valid"]=="True")
+        passed = ok and min(p,y)>=90
+        check("Beds dual",passed,r["dual90"]=="True")
+        dual[r["id"]] += int(passed)
+    check("Beds dual hits",dict(dual),{"IXURID_clean":4,"XILLEL_clean":2,"DIWNAA_clean":0})
+    printed("Beds overshoot",[max(float(r["recovery"]) for r in sweep)],"100.00191")
+
+    pred = rows("cryo_h2_transfer/predictions")
+    scores = rows("cryo_h2_transfer/metrics")
+    check("H2 counts",(len(pred),len(scores)),(2000,20))
+    with lzma.open(S / "cohort.json.xz") as f:
+        evaluation = set(json.load(f)["test"])
+    for r in scores:
+        group = [v for v in pred if v["model"]==r["model"] and
+                 (r["sample"]=="all" or v["reference_valid"]=="True")]
+        if r["sample"]=="all":
+            check("H2 membership",{v["id"] for v in group},evaluation)
+        check("H2 subset",len(group),200 if r["sample"]=="all" else 196)
+        hi,lo,usable,ret = array(group,"q100_pred q2_pred usable_pred retained_fraction_pred").T
+        near("H2 definitions",[hi-lo,lo/hi],[usable,ret])
+        check("H2 physical",(int(np.sum((hi<lo)|(lo<=0))),int(r["violations"])),(0,0))
+        for key in ("q100","q2","usable","retained_fraction"):
+            y,z = array(group,key+"_true "+key+"_pred").T
+            near("H2 error",[abs(y-z).mean(),1-((y-z)**2).sum()/((y-y.mean())**2).sum()],
+                 [float(r[key+"_mae"]),float(r[key+"_r2"])])
+        y = array(group,"usable_true").ravel()
+        near("H2 correlation",spearmanr(y,usable).statistic,float(r["rho_usable"]))
+        for k in (10,20):
+            top = np.argsort(-y,kind="stable")[:k]
+            selected = np.argsort(-usable,kind="stable")[:k]
+            check("H2 hits",len(set(top)&set(selected)),int(r[f"hits_top{k}"]))
+            near("H2 top",spearmanr(y[top],usable[top]).statistic,float(r[f"rho_true_top{k}"]))
+    errors = {r["model"]:r["usable_mae"] for r in scores if r["sample"]=="all"}
+    printed("H2 usable",[errors[m] for m in ("Unified_4996","LightGBM_4996","Unified_97862",
+            "LightGBM_97862","descriptor_only_97862")],"2.0685 2.3287 2.1078 2.0167 1.8751")
+
+
 def main():
     counts.clear()
     adsorption(memberships())
     process()
     winners()
     figures()
+    extensions()
     for label, n in sorted(counts.items()):
         print(f"PASS {label} ({n} checks)")
     print(f"PASS {sum(counts.values())} summary checks. No training or new blind evaluation.")
