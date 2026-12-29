@@ -1,0 +1,9 @@
+# Upstream Data Sources & Attribution
+
+This repository distributes modeling source code, process-simulation interfaces, benchmark split specifications, and aggregated evaluation tables under the MIT License. All upstream crystal structures and molecular-simulation datasets remain governed by their original open-science licenses and publications:
+
+1. **hMOF Database** — Wilmer et al., *Nature Chemistry* 4, 83–89 (2012), DOI: `10.1038/nchem.1192`.
+2. **CoRE MOF 2019** — Chung et al., *Journal of Chemical & Engineering Data* 64, 5985–5998 (2019), DOI: `10.1021/acs.jced.9b00835`.
+3. **SpbNet Benchmark Suite** — Zou et al., *Nature Communications* 17, 2618 (2026), DOI: `10.1038/s41467-026-69245-y`.
+4. **Zeolite 13X & CALF-20 Fixed-Bed Calibration Benchmarks** — Estupiñan Perez et al., *Sep. Purif. Technol.* 224, 553–563 (2019); Nguyen et al., *Chem. Eng. J.* 452, 139550 (2023).
+5. **Techno-Economic Assessment Basis** — Subraveti et al., *Sep. Purif. Technol.* 256, 117832 (2020); Turton et al., *Analysis, Synthesis, and Design of Chemical Processes* (5th ed., 2018).
