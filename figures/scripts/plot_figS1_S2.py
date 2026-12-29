@@ -146,7 +146,7 @@ def plot_s4(font_name):
 
     # Exact visual hierarchy echoing Base SpbNet Fig. 5 (our Unified crimson square curve on bottom!)
     series = [
-        ('unified',   'Unified (0.41M)', C_CRIMSON, 's', 5.6, '-',  1.65, 5),
+        ('unified',   'ThermoPore (0.41M)', C_CRIMSON, 's', 5.6, '-',  1.65, 5),
         ('phys',      'Phys (0.07M)',    C_SAGE,    'o', 5.2, '-',  1.45, 4),
         ('spb_multi', 'SpbNet (153M)',   C_SLATE,   'D', 5.2, '-',  1.45, 4),
         ('lightgbm',  'LightGBM',        C_GREY_D,  '^', 5.2, '-',  1.35, 3),
@@ -173,10 +173,10 @@ def plot_s4(font_name):
                 labels.append(lbl)
         # Full-library Unified (98k) horizontal reference line
         ref_y = float(ctx_u[col_k])
-        ref_l = ax.axhline(ref_y, color=C_CRIMSON, ls='--', lw=1.0, alpha=0.75, zorder=2, label='Unified (98k)')
+        ref_l = ax.axhline(ref_y, color=C_CRIMSON, ls='--', lw=1.0, alpha=0.75, zorder=2, label='TP-98k')
         if idx == 0:
             handles.append(ref_l)
-            labels.append('Unified (98k)')
+            labels.append('TP-98k')
 
         ax.set_xticks(xs_pos)
         ax.set_xticklabels(x_lbls)

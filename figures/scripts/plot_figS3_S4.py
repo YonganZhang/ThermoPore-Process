@@ -107,7 +107,7 @@ def plot_s1(font_name):
     ]
     m_cols = ['lightgbm', 'lightgbm_lj', 'unified']
     m_colors = [C_LGBM, C_LJ, C_UNIF]
-    m_lbls = ['LGBM', 'Probe-LGBM', 'Unified']
+    m_lbls = ['LGBM', 'Probe-LGBM', 'ThermoPore']
 
     for r, c, ds, tgt, ylbl, unit, pan_ltr in bot_specs:
         ax = fig.add_subplot(bot_gs[r, c])

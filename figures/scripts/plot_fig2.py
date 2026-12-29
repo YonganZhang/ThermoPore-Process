@@ -49,7 +49,7 @@ def main():
     ]
     core_cols = ['lightgbm', 'spb_multi', 'geo', 'unified_seed1']
     core_colors = [C_LGBM, C_SPB, C_GEO, C_UNIF]
-    core_lbls = ['LightGBM', 'SpbNet', 'Geo', 'Unified']
+    core_lbls = ['LightGBM', 'SpbNet', 'Geo', 'ThermoPore']
     c12_mae = c12[c12['metric'] == 'mae'].set_index('gas')
 
     for ci, (gkey, ylbl, unit, sub, cpct) in enumerate(core_specs):
@@ -63,27 +63,25 @@ def main():
         if ci == 0:
             ax.text(-0.36, 1.12, 'a', transform=ax.transAxes, fontsize=10, fontweight='bold')
 
-    # Panel d (top-right): Parameter Efficiency Pareto (165-373x lighter, single-run consistent)
+    # Panel d (top-right): Parameter Efficiency Pareto (clean points, zero callout arrows)
     ax_d = fig.add_subplot(gs[0, 3])
     r2_sub = c12[c12['metric'] == 'r2']
     pts = [
         ('SpbNet', 153.34, float(r2_sub['spb_multi'].mean()), C_SPB, 'o', (-6, 10)),
         ('Geo', 7.59, float(r2_sub['geo'].mean()), C_GEO, 's', (-8, 0)),
-        ('Unified', 0.584, float(r2_sub['unified_seed1'].mean()), C_UNIF, 'D', (8, 2)),
+        ('ThermoPore', 0.584, float(r2_sub['unified_seed1'].mean()), C_UNIF, 'D', (8, 0)),
         ('Phys', 0.086, float(r2_sub['phys_seed1'].mean()), C_INK, '^', (0, -11)),
     ]
     ax_d.plot([0.086, 0.584], [float(r2_sub['phys_seed1'].mean()), float(r2_sub['unified_seed1'].mean())],
               color=C_UNIF, lw=0.85, ls='--', alpha=0.7, zorder=2)
     for nm, pm, rv, ch, mk, (dx, dy) in pts:
-        ax_d.scatter([pm], [rv], s=36 if nm != 'Unified' else 48, marker=mk,
+        ax_d.scatter([pm], [rv], s=36 if nm != 'ThermoPore' else 48, marker=mk,
                      facecolor=ch, edgecolor='#000000', lw=0.6, zorder=4)
         ax_d.annotate(nm, (pm, rv), xytext=(dx, dy), textcoords='offset points',
-                      fontsize=5.9, ha='center' if dx == 0 else ('right' if dx < 0 else 'left'), va='center')
-    ax_d.annotate('165–373×', xy=(0.8, 0.94), xytext=(22.0, 0.85),
-                  arrowprops=dict(arrowstyle='->', color='#000000', lw=0.65), fontsize=5.8, ha='center')
+                      fontsize=5.8, ha='center' if dx == 0 else ('right' if dx < 0 else 'left'), va='center')
     ax_d.set_xscale('log')
     ax_d.set_xlim(0.03, 500)
-    ax_d.set_ylim(0.58, 1.03)
+    ax_d.set_ylim(0.58, 1.04)
     ax_d.set_xlabel('Parameters (M)', labelpad=2)
     ax_d.set_ylabel('Mean $R^2$', labelpad=2)
     ax_d.spines['top'].set_visible(False)
@@ -102,7 +100,7 @@ def main():
     ]
     h_cols = ['spb_multi', 'phys_4996', 'unified_4996', 'unified_97862']
     h_colors = [C_SPB, C_GEO, C_U4996, C_UNIF]
-    h_lbls = ['SpbNet', 'Phys', 'Unif-4.9k', 'Unif-98k']
+    h_lbls = ['SpbNet', 'Phys', 'TP-4.9k', 'TP-98k']
 
     for ci, (ylbl, unit, sub, cpct) in enumerate(hmof_specs):
         ax = fig.add_subplot(gs[1, ci])
@@ -119,13 +117,13 @@ def main():
     # -----------------------------------------------------------------------
     blind_specs = [
         ('hmof', 'CO2_q', 'Blind CO$_2$', 'mol kg$^{-1}$', ['lightgbm', 'spb_multi', 'unified_4996', 'unified_97862'],
-         [C_LGBM, C_SPB, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'Unif-4.9k', 'Unif-98k']),
+         [C_LGBM, C_SPB, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'TP-4.9k', 'TP-98k']),
         ('hmof', 'N2_q', 'Blind N$_2$', 'mol kg$^{-1}$', ['lightgbm', 'spb_multi', 'unified_4996', 'unified_97862'],
-         [C_LGBM, C_SPB, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'Unif-4.9k', 'Unif-98k']),
+         [C_LGBM, C_SPB, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'TP-4.9k', 'TP-98k']),
         ('core', 'CH4_loading', 'Blind CH$_4$', 'mol kg$^{-1}$', ['lightgbm', 'spb_multi', 'phys', 'unified'],
-         [C_LGBM, C_SPB, C_GEO, C_UNIF], ['LightGBM', 'SpbNet', 'Phys', 'Unified']),
+         [C_LGBM, C_SPB, C_GEO, C_UNIF], ['LightGBM', 'SpbNet', 'Phys', 'ThermoPore']),
         ('core', 'N2_loading', 'Blind N$_2$', 'mol kg$^{-1}$', ['lightgbm', 'spb_multi', 'phys', 'unified'],
-         [C_LGBM, C_SPB, C_GEO, C_UNIF], ['LightGBM', 'SpbNet', 'Phys', 'Unified']),
+         [C_LGBM, C_SPB, C_GEO, C_UNIF], ['LightGBM', 'SpbNet', 'Phys', 'ThermoPore']),
     ]
     bm_mac = blind_m[(blind_m['metric'] == 'mae') & (blind_m['target'] == 'macro')]
     for ci, (ds, pan, ylbl, unit, mods, cols, xlbls) in enumerate(blind_specs):

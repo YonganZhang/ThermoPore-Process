@@ -45,7 +45,7 @@ def main():
     # -----------------------------------------------------------------------
     cbm_mods = ['lightgbm', 'spb_multi', 'pore', 'phys', 'unified']
     cbm_cols = [C_LGBM, C_SPB, C_GEO, C_U4996, C_UNIF]
-    cbm_lbls = ['LightGBM', 'SpbNet', 'Geo', 'Phys', 'Unified']
+    cbm_lbls = ['LightGBM', 'SpbNet', 'Geo', 'Phys', 'ThermoPore']
     cbm_kpis = [
         ('CBM purity error', 'pp', 'purity_error'),
         ('CBM recovery error', 'pp', 'recovery_error'),
@@ -66,7 +66,7 @@ def main():
     # -----------------------------------------------------------------------
     coal_mods = ['spb_multi', 'SpbNet-Iso', 'SpbNet-6Site', 'unified_4996', 'unified_97862']
     coal_cols = [C_LGBM, C_SPB, C_GEO, C_U4996, C_UNIF]
-    coal_lbls = ['SpbNet', 'Spb-Iso', 'Spb-6Site', 'Unif-4.9k', 'Unif-98k']
+    coal_lbls = ['SpbNet', 'SpbNet-Iso', 'SpbNet-6Site', 'TP-4.9k', 'TP-98k']
     or_p = coal_rep[coal_rep['model'] == 'oracle'].set_index('id')
     mod_dfs = {m: coal_rep[coal_rep['model'] == m].set_index('id') for m in coal_mods}
     common_ids = sorted(set(or_p.index).intersection(*(set(d.index) for d in mod_dfs.values())))
@@ -123,7 +123,7 @@ def main():
                   bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.85, pad=0.5))
 
     ax_c.set_xticks(xs)
-    ax_c.set_xticklabels(['SpbNet (4.9k)', 'Unified (4.9k)', 'Unified (98k)'])
+    ax_c.set_xticklabels(['SpbNet', 'TP-4.9k', 'TP-98k'])
     ax_c.set_xlim(-0.38, 2.38)
     ax_c.set_ylim(-2.0, ymax_c * 1.05)
     ax_c.set_ylabel('Blind coal work error (kWh t$^{-1}$)')
@@ -157,9 +157,6 @@ def main():
     for xi, arr, col_hex, mk in [(0, np.minimum(e_lg, ymax_d * 0.92), C_LGBM, 'o'), (1, e_sp, C_SPB, 'o'),
                                  (2, e_ph, C_U4996, 's'), (3, e_un, C_UNIF, 'D')]:
         ax_d.scatter(np.full(len(cids), xi), arr, s=24, facecolor=col_hex, edgecolor='#000000', lw=0.45, marker=mk, zorder=4)
-    if float(e_lg.max()) > ymax_d * 0.92:
-        ax_d.text(0.06, ymax_d * 0.90, f'↑{float(e_lg.max()):.2f}', ha='left', va='center', fontsize=5.6,
-                  color='#475569', bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.8, pad=0.3))
     means_d = [float(np.mean(e_lg)), float(np.mean(e_sp)), float(np.mean(e_ph)), float(np.mean(e_un))]
     ax_d.plot(xd, means_d, color='#000000', lw=1.5, ls='--', marker='s', ms=4.5,
               markerfacecolor='#FFFFFF', markeredgecolor='#000000', zorder=6, label='Mean')
@@ -168,7 +165,7 @@ def main():
                   bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.85, pad=0.5))
 
     ax_d.set_xticks(xd)
-    ax_d.set_xticklabels(['LightGBM', 'SpbNet', 'Phys', 'Unified'])
+    ax_d.set_xticklabels(['LightGBM', 'SpbNet', 'Phys', 'ThermoPore'])
     ax_d.set_xlim(-0.38, 3.38)
     ax_d.set_ylim(-0.02, ymax_d * 1.06)
     ax_d.set_ylabel('Blind CBM work error (kWh Nm$^{-3}$)')

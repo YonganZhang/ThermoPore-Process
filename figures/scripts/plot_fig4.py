@@ -170,9 +170,9 @@ def main():
     cbar_b.set_label('$Q_{\\mathrm{st}}$ (kJ mol$^{-1}$)')
 
     callouts = [
-        ('hMOF-1003126', (16, 14), 'left'),
-        ('hMOF-5032952', (8, 28), 'left'),
-        ('hMOF-5017303', (-24, 34), 'right'),
+        ('hMOF-1003126', (7, 8), 'left'),
+        ('hMOF-5032952', (0, 18), 'center'),
+        ('hMOF-5017303', (-10, 10), 'right'),
     ]
     for cid, offs, ha_v in callouts:
         row = m_df[m_df['id'] == cid]
@@ -180,13 +180,10 @@ def main():
             rx, ry = float(row['rank_static_point'].iloc[0]), float(row['rank_compliance'].iloc[0])
             ax_b.annotate(
                 cid, (rx, ry), xytext=offs, textcoords='offset points',
-                fontsize=6.0, ha=ha_v,
-                bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.84, pad=0.4),
-                arrowprops=dict(arrowstyle='->', color='#000000', lw=0.65), zorder=7,
+                fontsize=5.8, ha=ha_v, va='center',
+                bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.80, pad=0.25),
+                zorder=7,
             )
-
-    ax_b.text(3.0, 91.5, 'False-positive trap', fontsize=6.0, ha='left', va='top')
-    ax_b.text(93.5, 14.8, 'Hidden winners', fontsize=6.0, ha='right', va='top')
 
     ax_b.set_xlim(0, 96)
     ax_b.set_ylim(0, 96)
@@ -296,21 +293,8 @@ def main():
         last_lc = lc
         ax_d.scatter(xv, yv, c=qv.clip(15, 50), cmap=cmap, norm=norm_q,
                      s=27, marker=mk, edgecolors='#000000', lw=0.5, zorder=5)
-        mi = len(xv) // 2
-        if mi + 1 < len(xv):
-            ax_d.annotate('', xy=(xv[mi + 1], yv[mi + 1]), xytext=(xv[mi], yv[mi]),
-                          arrowprops=dict(arrowstyle='->', color='#000000', lw=0.9), zorder=6)
-
-    d1 = sweep[sweep['id'] == 'hMOF-5032952'].sort_values('heat')
-    d2 = sweep[sweep['id'] == 'hMOF-5032614'].sort_values('heat')
-    ax_d.annotate('hMOF-5032952', (float(d1['work'].iloc[-3]), float(d1['recovery'].iloc[-3])),
-                  xytext=(10, -14), textcoords='offset points', fontsize=6.0, ha='left',
-                  bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.88, pad=0.35),
-                  arrowprops=dict(arrowstyle='->', color='#000000', lw=0.6), zorder=7)
-    ax_d.annotate('hMOF-5032614', (float(d2['work'].iloc[-2]), float(d2['recovery'].iloc[-2])),
-                  xytext=(14, 10), textcoords='offset points', fontsize=6.0, ha='left',
-                  bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.88, pad=0.35),
-                  arrowprops=dict(arrowstyle='->', color='#000000', lw=0.6), zorder=7)
+        ax_d.plot([], [], color='#334155', lw=1.4, marker=mk, ms=4.2,
+                  markerfacecolor='#FFFFFF', markeredgecolor='#000000', label=mid)
 
     cbar_d = fig.colorbar(last_lc, ax=ax_d, pad=0.02, fraction=0.048)
     cbar_d.set_label('$Q_{\\mathrm{st}}$ (kJ mol$^{-1}$)')

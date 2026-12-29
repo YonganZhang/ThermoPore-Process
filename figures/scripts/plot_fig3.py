@@ -56,14 +56,11 @@ def main():
     ax_a.axhspan(-0.1, 0.0, color='#F8ECEC', alpha=0.65, zorder=1)
     ax_a.axhline(0.0, color='#94A3B8', ls=':', lw=0.7, zorder=2)
     ax_a.plot(ps, piv_t.loc[sid].values, color='#000000', lw=1.35, marker='o', ms=4.0, label='GCMC truth', zorder=4)
-    ax_a.plot(ps, piv_u.loc[sid].values, color=C_UNIF, lw=1.4, marker='D', ms=3.8, label='Unified (0% anomalies)', zorder=5)
-    ax_a.plot(ps, piv_s.loc[sid].values, color=C_SPB, lw=1.3, ls='--', marker='s', ms=3.8, label='SpbNet (29% anomalies)', zorder=3)
-    ax_a.annotate('Non-monotonic drop', xy=(0.5, float(piv_s.loc[sid, 0.5])), xytext=(0.45, 1.50),
-                  arrowprops=dict(arrowstyle='->', color='#000000', lw=0.65), fontsize=6.2, ha='center')
-    ax_a.text(0.011, 1.52, sid, fontsize=6.3, ha='left', va='top')
+    ax_a.plot(ps, piv_u.loc[sid].values, color=C_UNIF, lw=1.4, marker='D', ms=3.8, label='ThermoPore', zorder=5)
+    ax_a.plot(ps, piv_s.loc[sid].values, color=C_SPB, lw=1.3, ls='--', marker='s', ms=3.8, label='SpbNet', zorder=3)
     ax_a.set_xscale('log')
     ax_a.set_xlim(0.008, 3.2)
-    ax_a.set_ylim(-0.08, 1.66)
+    ax_a.set_ylim(-0.08, 1.56)
     ax_a.set_xlabel('CO$_2$ pressure (bar)')
     ax_a.set_ylabel('CO$_2$ uptake (mol kg$^{-1}$)')
     ax_a.spines['top'].set_visible(False)
@@ -82,16 +79,14 @@ def main():
     xe_t, xe_p = y_true[:, :3].ravel(), y_pred[:, :3].ravel()
     kr_t, kr_p = y_true[:, 3:].ravel(), y_pred[:, 3:].ravel()
     lim_max = max(float(np.nanmax(y_true)), float(np.nanmax(y_pred))) * 1.05
+    xe_mae = float(np.nanmean(np.abs(xe_p - xe_t)))
+    kr_mae = float(np.nanmean(np.abs(kr_p - kr_t)))
 
     ax_b.plot([0, lim_max], [0, lim_max], color='#000000', ls='--', lw=0.75, zorder=2)
     ax_b.scatter(xe_t, xe_p, s=11, color=C_UNIF, alpha=0.68, edgecolors='#000000', linewidths=0.2,
-                 marker='o', label='Xe (20%)', zorder=4)
+                 marker='o', label=f'Xe (20%, MAE {xe_mae:.3f})', zorder=4)
     ax_b.scatter(kr_t, kr_p, s=11, color=C_SPB, alpha=0.68, edgecolors='#000000', linewidths=0.2,
-                 marker='s', label='Kr (80%)', zorder=3)
-    xe_mae = float(np.nanmean(np.abs(xe_p - xe_t)))
-    kr_mae = float(np.nanmean(np.abs(kr_p - kr_t)))
-    ax_b.text(0.04, 0.94, f'Xe (1–10 bar): {xe_mae:.3f}', transform=ax_b.transAxes, fontsize=6.2, va='top')
-    ax_b.text(0.04, 0.84, f'Kr (1–10 bar): {kr_mae:.3f}', transform=ax_b.transAxes, fontsize=6.2, va='top')
+                 marker='s', label=f'Kr (80%, MAE {kr_mae:.3f})', zorder=3)
     ax_b.set_xlim(0, lim_max)
     ax_b.set_ylim(0, lim_max)
     ax_b.set_xlabel('GCMC mixture uptake (mol kg$^{-1}$)')
@@ -99,7 +94,7 @@ def main():
     ax_b.spines['top'].set_visible(False)
     ax_b.spines['right'].set_visible(False)
     ax_b.grid(True, linestyle='--', linewidth=0.35, color='#CBD5E1', alpha=0.8)
-    ax_b.legend(loc='lower right', frameon=True, facecolor='#FFFFFF', edgecolor='#CBD5E1',
+    ax_b.legend(loc='upper left', frameon=True, facecolor='#FFFFFF', edgecolor='#CBD5E1',
                 handlelength=1.1, borderpad=0.28)
     ax_b.text(-0.16, 1.05, 'b', transform=ax_b.transAxes, fontsize=10, fontweight='bold')
 
@@ -112,22 +107,22 @@ def main():
         # (row, col, gkey, ylabel, unit, df, model_cols, colors, xlabels, clip_pct)
         (0, 0, None, 'CO$_2$ uptake', 'mol kg$^{-1}$', hmof_al[hmof_al['task'].str.startswith('CO2_q_')],
          ['spb_multi', 'phys_4996', 'phys_97862', 'unified_4996', 'unified_97862'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'Unif-4.9k', 'Unif-98k'], 96.5),
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'TP-4.9k', 'TP-98k'], 96.5),
         (0, 1, None, 'CO$_2$ heat', 'kJ mol$^{-1}$', hmof_al[hmof_al['task'].str.startswith('CO2_heat_')],
          ['spb_multi', 'phys_4996', 'phys_97862', 'unified_4996', 'unified_97862'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'Unif-4.9k', 'Unif-98k'], 97.5),
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'TP-4.9k', 'TP-98k'], 97.5),
         (0, 2, None, 'N$_2$ heat', 'kJ mol$^{-1}$', hmof_al[hmof_al['task'].str.startswith('N2_heat_')],
          ['spb_multi', 'phys_4996', 'phys_97862', 'unified_4996', 'unified_97862'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'Unif-4.9k', 'Unif-98k'], 97.5),
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['SpbNet', 'NoChem', 'NoChem-98k', 'TP-4.9k', 'TP-98k'], 97.5),
         (1, 0, 'C3', 'C$_3$ $S_\\infty$', '', core_al[core_al['task'] == 'c3h6c3h8coremof'],
          ['lightgbm', 'spb_multi', 'geo', 'phys_seed1', 'unified_seed1'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'ThermoPore'], 97.5),
         (1, 1, 'CH4', 'CH$_4$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('CH4'))],
          ['lightgbm', 'spb_multi', 'geo', 'phys_seed1', 'unified_seed1'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'ThermoPore'], 97.5),
         (1, 2, 'N2', 'N$_2$ uptake', 'mol kg$^{-1}$', core_al[(core_al['task'] == 'ch4n2') & (core_al['target'].str.startswith('N2'))],
          ['lightgbm', 'spb_multi', 'geo', 'phys_seed1', 'unified_seed1'],
-         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'Unified'], 97.5),
+         [C_GREY, C_SPB, C_GEO, C_U4996, C_UNIF], ['LightGBM', 'SpbNet', 'NoProbe', 'Phys', 'ThermoPore'], 97.5),
     ]
     for r, c, gkey, ylbl, unit, sub, mcols, cols, xlbls, cpct in bot_specs:
         ax = fig.add_subplot(bot_gs[r, c])

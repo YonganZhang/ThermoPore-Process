@@ -74,11 +74,11 @@ def main():
 
     mats = [
         ('hMOF-5032952', get_cost_work('hMOF-5032952'), get_sav('hMOF-5032952', 'cost10'),
-         get_sav('hMOF-5032952', 'cost30'), get_sav('hMOF-5032952', 'cost50'), C_CRIMSON, (2, 18), 'left', 'top', True),
+         get_sav('hMOF-5032952', 'cost30'), get_sav('hMOF-5032952', 'cost50'), C_CRIMSON, (-4, 8), 'center', 'top', False),
         ('hMOF-5032614', get_cost_work('hMOF-5032614'), get_sav('hMOF-5032614', 'cost10'),
-         get_sav('hMOF-5032614', 'cost30'), get_sav('hMOF-5032614', 'cost50'), C_ROSE, (8, -16), 'left', 'bottom', True),
+         get_sav('hMOF-5032614', 'cost30'), get_sav('hMOF-5032614', 'cost50'), C_ROSE, (6, -9), 'left', 'bottom', False),
         ('hMOF-5017303', get_cost_work('hMOF-5017303'), get_sav('hMOF-5017303', 'cost10'),
-         get_sav('hMOF-5017303', 'cost30'), get_sav('hMOF-5017303', 'cost50'), C_SAGE, (0, 16), 'center', 'top', True),
+         get_sav('hMOF-5017303', 'cost30'), get_sav('hMOF-5017303', 'cost50'), C_SAGE, (0, 9), 'center', 'top', False),
         ('Zeolite 13X', w_13x_cost, ref_13x['cost10'], ref_13x['cost30'], ref_13x['cost50'], C_SLATE, (6, 8), 'left', 'top', False),
         ('CALF-20', get_cost_work('CALF-20'), ref_calf['cost10'], ref_calf['cost30'], ref_calf['cost50'], C_INK, (5, 11), 'left', 'top', False),
     ]
@@ -103,8 +103,6 @@ def main():
                       bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.86, pad=0.3),
                       arrowprops=arr, zorder=8)
 
-    ax_a.text(111.8, 26.8, '-7.6% work, -23% cost', fontsize=5.9, ha='left', va='top',
-              bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.84, pad=0.4))
     ax_a.set_xlim(111.0, 134.8)
     ax_a.set_ylim(11.6, 27.8)
     ax_a.set_xlabel('Specific work (kWh t$^{-1}$)')
@@ -143,9 +141,9 @@ def main():
     # 80-cell verified mesh leaders & static #1 DIWNAA
     gm_18 = gas_mesh[(gas_mesh['valid'] == True) & (gas_mesh['heat'] == 18)]
     opt_pts = [
-        ('IXURID_clean', 95.308, 99.986, 'D', (-12, -22)),
-        ('XILLEL_clean', 91.439, 99.986, 'D', (-36, -12)),
-        ('DIWNAA_clean', 84.676, 71.607, '^', (16, -16)),
+        ('IXURID_clean', 95.308, 99.986, 'D', (-4, -12)),
+        ('XILLEL_clean', 91.439, 99.986, 'D', (-22, -10)),
+        ('DIWNAA_clean', 84.676, 71.607, '^', (18, -8)),
     ]
     for idx_o, (name, p_def, r_def, mk, offs) in enumerate(opt_pts):
         row = gm_18[gm_18['id'] == name]
@@ -160,13 +158,11 @@ def main():
                      edgecolors='#000000', lw=1.05, marker=mk, zorder=5)
         ax_b.annotate(
             name.replace('_clean', ''), (pv, rv), xytext=offs, textcoords='offset points',
-            fontsize=6.0, ha='center',
-            bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.84, pad=0.3),
-            arrowprops=dict(arrowstyle='->', color='#000000', lw=0.6), zorder=7,
+            fontsize=5.9, ha='center',
+            bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.82, pad=0.25),
+            zorder=7,
         )
 
-    ax_b.text(96.8, 91.2, 'Dual-90%', fontsize=5.9, ha='right', va='bottom',
-              bbox=dict(facecolor='#E8F3EC', edgecolor='none', alpha=0.85, pad=0.3))
     ax_b.set_xlim(79.5, 97.2)
     ax_b.set_ylim(59.5, 103.5)
     ax_b.set_xlabel('CH$_4$ product purity (%)')
@@ -201,16 +197,15 @@ def main():
     cbar_c = fig.colorbar(sc_c, ax=ax_c, pad=0.02, fraction=0.05)
     cbar_c.set_label('$T_{\\mathrm{d}}$ ($^\\circ$C)')
 
-    for cid, offs in [('FIJZEE_clean', (-10, -24)), ('SUSZIQ_clean', (-2, 26)),
-                      ('BEPROF_clean', (-44, 18)), ('MAFMAK01_clean', (14, 10))]:
+    for cid, offs in [('FIJZEE_clean', (-4, -12)), ('SUSZIQ_clean', (-6, 11)),
+                      ('BEPROF_clean', (-24, 9)), ('MAFMAK01_clean', (4, 10))]:
         r = c3m[c3m['id'] == cid]
         if len(r):
             ax_c.scatter([float(r['S_inf'].iloc[0])], [float(r['S_1bar'].iloc[0])], s=38,
                          facecolor='#FFFFFF', edgecolor='#000000', lw=0.9, zorder=6)
             ax_c.annotate(cid.replace('_clean', ''), (float(r['S_inf'].iloc[0]), float(r['S_1bar'].iloc[0])),
-                          xytext=offs, textcoords='offset points', fontsize=6.0, ha='center',
-                          bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.75, pad=0.3),
-                          arrowprops=dict(arrowstyle='->', color='#000000', lw=0.6))
+                          xytext=offs, textcoords='offset points', fontsize=5.9, ha='center',
+                          bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.78, pad=0.25))
 
     ax_c.set_xlim(0.4, 3.4)
     ax_c.set_ylim(0.3, 2.6)
@@ -239,14 +234,13 @@ def main():
         ax_d.scatter([float(w_row['g_L_100bar'].iloc[0])], [float(w_row['usable_g_L'].iloc[0])],
                      s=52, marker='D', facecolor=C_CRIMSON, edgecolor='#000000', lw=0.9, zorder=5)
         ax_d.annotate('hMOF-5027999', (float(w_row['g_L_100bar'].iloc[0]), float(w_row['usable_g_L'].iloc[0])),
-                      xytext=(-62, -6), textcoords='offset points', fontsize=6.1,
-                      arrowprops=dict(arrowstyle='->', color='#000000', lw=0.65))
+                      xytext=(-8, 0), textcoords='offset points', fontsize=6.0, ha='right', va='center')
     if len(s_row):
         ax_d.scatter([float(s_row['g_L_100bar'].iloc[0])], [float(s_row['usable_g_L'].iloc[0])],
                      s=52, marker='^', facecolor=C_INK, edgecolor='#FFFFFF', lw=0.7, zorder=5)
         ax_d.annotate('hMOF-5030110', (float(s_row['g_L_100bar'].iloc[0]), float(s_row['usable_g_L'].iloc[0])),
-                      xytext=(-58, -18), textcoords='offset points', fontsize=6.1,
-                      arrowprops=dict(arrowstyle='->', color='#000000', lw=0.65))
+                      xytext=(-8, -11), textcoords='offset points', fontsize=6.0, ha='right', va='center',
+                      bbox=dict(facecolor='#FFFFFF', edgecolor='none', alpha=0.80, pad=0.25))
 
     ax_d.set_xlabel('Total 100 bar H$_2$ uptake (g L$^{-1}$)')
     ax_d.set_ylabel('Deliverable H$_2$ (g L$^{-1}$)')
