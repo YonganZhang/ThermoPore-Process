@@ -91,8 +91,8 @@ def main():
     all_rows = eq_rows + [
         pde_tuple('Coal VSA (0.1 bar)', coal_sd['static_point']),
         pde_tuple('Coal VSA (WC)', coal_sd['working']),
-        pde_tuple('CBM PSA (10 bar)', cbm_sd['static_high']),
-        pde_tuple('CBM PSA (WC)', cbm_sd['working']),
+        pde_tuple('CBM PVSA (10 bar)', cbm_sd['static_high']),
+        pde_tuple('CBM PVSA (WC)', cbm_sd['working']),
     ]
 
     sev = np.zeros((len(all_rows), 3))

@@ -7,10 +7,17 @@ import numpy as np
 import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 
+from matplotlib.colors import LinearSegmentedColormap
+
 class _PlotDefaults:
     @staticmethod
     def default_colormap(diverging=False):
-        return plt.get_cmap("coolwarm" if diverging else "viridis")
+        anchors = ['#6A90B0', '#A4BED1', '#FFF0C4', '#F4C8AE', '#D67E7D', '#B8525A']
+        if diverging:
+            stops = [(0.00, anchors[0]), (0.25, anchors[1]), (0.50, anchors[2]),
+                     (0.67, anchors[3]), (0.84, anchors[4]), (1.00, anchors[5])]
+            return LinearSegmentedColormap.from_list("sci_rose_slate_div", stops)
+        return LinearSegmentedColormap.from_list("sci_rose_slate", anchors)
 
 
 fs = _PlotDefaults()
